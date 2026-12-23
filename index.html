@@ -212,7 +212,7 @@ input[type=radio]{width:auto;accent-color:var(--lime);margin-right:6px}
 <header>
  <nav class="wrap">
   <div id="brand" role="img" aria-label="Dead Shuffle !"></div>
-  <span class="ver">v1.3</span>
+  <span class="ver">v1.4</span>
   <div class="spacer"></div>
   <button id="sound" class="quiet" aria-label="音效"></button>
   <button data-do="rules" aria-label="遊戲規則" class="quiet"><i data-icon="book"></i><span>遊戲規則</span></button>
@@ -256,12 +256,13 @@ input[type=radio]{width:auto;accent-color:var(--lime);margin-right:6px}
 <script>
 // Zero-based slots. Card IDs survive every exchange, including used obstacles.
 const Deck = (() => {
+  const version='1.4'
   const cards = [
     ['獵槍','攻擊','造成 1 點傷害，與殭屍同格時改為 2 點。'],
     ['手榴彈','攻擊','同格造成 2 點傷害，相鄰造成 1 點。距離 2 格以上無法使用。'],
     ['狙擊步槍','攻擊','距離 3～5 格造成 1 點傷害，6 格以上造成 2 點。'],
     ['路障','位移','將殭屍向左推 1 格，最遠退到第 1 格。'],
-    ['衝撞車','位移','向左推 2 格。退滿 2 格且撞上障礙物，額外造成 1 點傷害。'],
+    ['衝撞車','位移','退 2 格，最遠退到第 1 格。本回合不前進，即使已在第 1 格。退滿 2 格撞上障礙物，另造成 1 點傷害。'],
     ['荊棘牆','陷阱','首次移入時造成 1 點傷害，並跳過下一次移動。'],
     ['絆腳鋼絲','控制','殭屍跳過下一次移動。多個暫停效果不疊加。'],
     ['偵察兵','控制','交換殭屍右方兩張可移動的牌，接著可立即使用另一張主動牌。'],
@@ -313,7 +314,7 @@ const Deck = (() => {
   }
   // An optional scout follow-up is checked against the swapped board.
   // All events record their immediate effect, including a push before walking.
-  function play(prev,{pair=null,scout=false,card=null}={}) {
+  function play(prev,{pair=null,scout=false,card=null}={},rules=version) {
     if(prev.result) throw Error('遊戲已結束')
     if(scout&&!pair || pair&&!scout&&card!==null || card===7) throw Error('請先完成正確的交換動作')
     const s=pair?swap(prev,pair,scout):{...prev,used:prev.used.slice()}
@@ -328,6 +329,7 @@ const Deck = (() => {
     }
     function move(to,impact=0) {
       if(to===s.z) return
+      const forward=to>s.z
       s.z=to
       if(to===12){ s.result='loss';emit('殭屍突破防線');return }
       emit('移至第 '+(to+1)+' 格')
@@ -341,7 +343,7 @@ const Deck = (() => {
         spend(id)
         if(id===5) health(-1,'荊棘牆')
         s.skip=true
-        if(s.hp) emit('下次暫停移動')
+        if(s.hp&&forward) emit('下次暫停移動')
       }
     }
     if(pair) emit((scout?'偵察兵':'交換')+' '+(pair[0]+1)+' ↔ '+(pair[1]+1))
@@ -355,7 +357,8 @@ const Deck = (() => {
         move(Math.max(0,s.z-(card===4?2:1)),damage)
       }else if(damage) health(-damage,cards[card].name)
       else emit(cards[card].name)
-      if(card===6) s.skip=true
+      // Consume the pause in this turn's zombie phase, even at the left edge.
+      if(card===6 || (card===4&&rules!=='1.3'&&s.hp>0)) s.skip=true
     }
     if(s.hp){
       if(s.skip){s.skip=false;emit('殭屍暫停移動')}
@@ -368,7 +371,18 @@ const Deck = (() => {
     if(!s.result) s.turn++
     return {state:s,events}
   }
-  return {cards,encode,decode,shuffle,start,movable,canSwap,swap,effect,play}
+  // Unversioned saves predate the ram's pause. Reconstruct them with their original rules.
+  function replay(record){
+    let state=start(decode(record.code),record.cap)
+    const base=state
+    const turns=record.moves.map(move=>{
+      const t=play(state,move,record.version??'1.3')
+      state=t.state
+      return {...t,move}
+    })
+    return {base,state,turns}
+  }
+  return {version,cards,encode,decode,shuffle,start,movable,canSwap,swap,effect,play,replay}
 })()
 if(typeof module!=='undefined') module.exports=Deck
 
@@ -427,7 +441,7 @@ function logo(){
   $('brand').innerHTML='<svg viewBox="0 0 '+(x-1)+' 12" shape-rendering="crispEdges" aria-hidden="true">'+art+'</svg>'
 }
 logo()
-const {cards,encode,decode,start,swap,movable,effect,canSwap,play}=Deck
+const {version,cards,encode,decode,start,swap,movable,effect,canSwap,play,replay}=Deck
 const typeIcon={'攻擊':'sword','位移':'push','控制':'time','陷阱':'trap','地點':'pin','路人':'user'}
 const people=[7,9,10] // 偵察兵、倖存路人、平民
 const art=id=>'<span aria-hidden="true" class="art'+(people.includes(id)?' face-left':'')+'" style="--x:'+(id%4*100/3)+'%;--y:'+Math.floor(id/4)*50+'%"></span>'
@@ -476,15 +490,14 @@ function snapshot(){
   return {...game,undos:undoCount,moves:turns.map(t=>t.move),result:s.result,hp:s.hp}
 }
 function init(board,cap=7,resume=null){
-  game={code:encode(board),cap,date:Date.now()}
+  game={code:encode(board),cap,date:Date.now(),version}
   s=base=start(board,cap);turns=[];undoCount=0
   if(resume){
     game.date=resume.date;undoCount=resume.undos||0
     if(resume.note)game.note=resume.note
-    for(const move of resume.moves){
-      const t=play(s,move)
-      turns.push({...t,move});s=t.state
-    }
+    const restored=replay(resume)
+    turns=restored.turns;s=restored.state
+    if(s.used.includes(4)||s.result)game.version=resume.version??'1.3'
   }
   clear();save('.active',snapshot());render()
 }
@@ -549,6 +562,7 @@ function context(){
       const id=now.board[index],c=cards[id],{reason,damage,d}=effect(now,id)
       mark=art(id)
       title=c.name+(c.obstacle?' · 障礙物':'')+(reason?' · '+reason:damage?' · '+damage+' 傷害':'')
+      if(id===4&&!reason)title+=' · '+(now.z?'退到第 '+Math.max(1,now.z-1)+' 格':'原地停留')
       hint=(id<=2?'距離 '+d+' 格。':'')+c.rule
       if(selected!==null){
         actions=button('use',id===7?'開始換位':'確認使用','check','lime',!!reason)+(extra?button('finishScout','只換位'):exchange)+cancel
@@ -597,6 +611,7 @@ function undoTurn(){
   }
   turns.pop()
   s=turns.at(-1)?.state??base
+  if(!s.used.includes(4))game.version=version
   undoCount++
   clear()
   $('effect').textContent=''
@@ -676,31 +691,30 @@ function rules(){
  dialog('遊戲規則','<p>在殭屍離開第 12 格前，將牠的 HP 降到 0。殭屍站在第 12 格時，你還有一次行動機會。</p>'+
  '<h3>每回合選一個行動</h3><p><strong>使用能力</strong>　點卡牌查看效果，再按「確認使用」。只要符合條件，殭屍左方或腳下的主動牌也能使用。已用牌的能力不能再用。</p>'+
  '<p><strong>交換位置</strong>　選殭屍目前右方兩張不同的牌，無須相鄰。已用牌可移動，血庫固定。偵察兵能在換位後再使用一張主動牌。</p><p><strong>跳過回合</strong>　不出牌，直接進入殭屍階段。</p>'+
- '<h3>殭屍階段</h3><p>殭屍向右走 1 格。被推回後仍會前進，除非這次移動被暫停。多個暫停不累加。推移只檢查落點。開局站在第 1 格不算移入。</p>'+
+ '<h3>殭屍階段</h3><p>殭屍通常向右走 1 格。路障推回後仍會前進，除非移動被暫停。推移只檢查落點。開局放置不算移入。</p>'+
+ '<p><strong>衝撞車</strong>　殭屍後退 2 格，最遠退到第 1 格。即使無法後退，牠本回合也不前進。撞上荊棘牆或誘餌時，暫停不累加。下回合恢復正常移動。</p>'+
  '<p><strong>殭屍血庫</strong>　每次移入立即回復 1 HP。<strong>平民</strong> 只在首次停在該格結束殭屍階段時回復 1 HP。回血不超過起始 HP。</p>'+
- '<p><strong>障礙物</strong>　路障、絆腳鋼絲、荊棘牆使用後仍可承受衝撞車的撞擊。</p>'+
+ '<p><strong>障礙物</strong>　退滿 2 格撞上路障、絆腳鋼絲或荊棘牆時，額外造成 1 點傷害。已使用的障礙物仍然有效。</p>'+
  '<h3>真人試玩</h3><p>按「上一步」回到上一回合開始時，可連續退回。偵察兵的換位與額外行動會一起撤回。牌桌快捷鍵為 Ctrl + Z 或 ⌘ + Z。</p><p>結算後退回會保留筆記，重新結算後再計入勝率。試玩紀錄只存在此瀏覽器。</p>'+
  '<div class="row">'+button('catalog','查看卡牌圖鑑','book')+button('close','回到牌桌','check','lime')+'</div>')
 }
 function logs(record=null){
-  let st=start(decode(record?.code??game.code),record?.cap??game.cap)
-  const moves=record?.moves??turns.map(t=>t.move)
-  const list=moves.map((m,i)=>{
-    const t=play(st,m);st=t.state
-    return '<div class="entry"><span class="id">'+pad(i+1)+'</span><div class="grow">'+summary(t)+'</div><strong>'+st.hp+' HP</strong></div>'
+  const info=record??game
+  const list=(record?replay(record).turns:turns).map((t,i)=>{
+    return '<div class="entry"><span class="id">'+pad(i+1)+'</span><div class="grow">'+summary(t)+'</div><strong>'+t.state.hp+' HP</strong></div>'
   }).reverse().join('')
-  dialog('回合紀錄','<p>初始 '+st.cap+' HP　·　牌序 '+encode(decode(record?.code??game.code))+'</p>'+(list||'<p>尚未行動。每回合結束後，這裡會記下卡牌效果、位移與血量。</p>')+(record?button('records','回到試玩紀錄'):''))
+  dialog('回合紀錄','<p>v'+esc(info.version??'1.3')+' · 初始 '+info.cap+' HP　·　牌序 '+esc(info.code)+'</p>'+(list||'<p>尚未行動。每回合結束後，這裡會記下卡牌效果、位移與血量。</p>')+(record?button('records','回到試玩紀錄'):''))
 }
 const pct=(wins,n)=>n?(wins/n*100).toFixed(1)+'%':'—'
 function records(){
   const stats=[7,8].map(h=>{
-    const group=historyList.filter(r=>r.cap===h)
+    const group=historyList.filter(r=>r.version===version&&r.cap===h)
     const wins=group.filter(r=>r.result==='win').length
     return '<div class="entry"><strong class="grow">'+level(h)+' · '+h+' HP</strong><span>'+wins+' 勝 / '+group.length+' 局</span><span class="id">'+pct(wins,group.length)+'</span></div>'
   }).join('')
- dialog('試玩紀錄','<p>統計最近 100 局已完成的遊戲，包含復原與重玩的牌局。'+(persistent?'紀錄只存在此瀏覽器。':'無法儲存於本機，請在離開前匯出紀錄。')+'</p>'+stats+
+ dialog('試玩紀錄','<p>保留最近 100 局已完成的遊戲。勝率只計 v'+version+'，包含復原與重玩的牌局。'+(persistent?'紀錄只存在此瀏覽器。':'無法儲存於本機，請在離開前匯出紀錄。')+'</p>'+stats+
     (historyList.length?'<div class="row">'+button('export','匯出試玩紀錄','chart')+'</div><h3>已完成牌局</h3>':'<p>完成第一局後，可以在這裡查看勝率和操作紀錄。</p>')+
-    historyList.map((r,i)=>'<div class="entry"><div class="grow"><strong>'+(r.result==='win'?'勝利':'失敗')+' · '+level(r.cap)+' · '+r.moves.length+' 回合</strong><small>'+new Date(r.ended).toLocaleString('zh-TW')+' · 復原 '+r.undos+' 次<br>'+esc(r.code)+'</small>'+esc(r.note??'')+'</div>'+button('log-'+i,'回顧')+button('again-'+i,'重玩')+'</div>').join(''))
+    historyList.map((r,i)=>'<div class="entry"><div class="grow"><strong>'+(r.result==='win'?'勝利':'失敗')+' · '+level(r.cap)+' · '+r.moves.length+' 回合</strong><small>v'+esc(r.version??'1.3')+' · '+new Date(r.ended).toLocaleString('zh-TW')+' · 復原 '+r.undos+' 次<br>'+esc(r.code)+'</small>'+esc(r.note??'')+'</div>'+button('log-'+i,'回顧')+button('again-'+i,'重玩')+'</div>').join(''))
 }
 function resultDialog(){
   const win=s.result==='win'
@@ -713,14 +727,13 @@ function resultDialog(){
 }
 function exportRecords(){
  const data=historyList.map(r=>{
-   let state=start(decode(r.code),r.cap)
-   return {...r,initial:state.board.map(id=>cards[id].name),moves:r.moves.map(m=>{
-     const t=play(state,m);state=t.state
-     return {action:m,log:summary(t),hp:state.hp,position:state.z+1}
+   const history=replay(r)
+   return {...r,version:r.version??'1.3',initial:history.base.board.map(id=>cards[id].name),moves:history.turns.map(t=>{
+     return {action:t.move,log:summary(t),hp:t.state.hp,position:t.state.z+1}
    })}
  })
  const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([JSON.stringify({version:'1.3',indexBase:0,games:data},null,2)],{type:'application/json'}))
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({version,indexBase:0,games:data},null,2)],{type:'application/json'}))
  link.download='dead-shuffle-'+Date.now()+'.json'
  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
 }
