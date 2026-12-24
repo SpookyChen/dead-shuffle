@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101117">
-<title>Dead Shuffle !</title>
+<title>Dead Shuffle</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 <style>
@@ -313,7 +313,7 @@ html:is(:lang(ja),:lang(en)) .card .name{font-family:system-ui,sans-serif}
 <body>
 <header>
  <nav class="wrap">
-  <div id="brand" role="img" aria-label="Dead Shuffle !"></div>
+  <div id="brand" role="img" aria-label="Dead Shuffle"></div>
   <span class="ver">v1.6</span>
   <div class="spacer"></div>
   <label class="language">
@@ -872,7 +872,7 @@ function logo(){
     a:[0,0,62,3,31,51,51,31],d:[3,3,31,63,51,51,63,31],
     S:[31,63,48,62,31,3,63,62],h:[48,48,62,63,51,51,51,51],
     u:[0,0,51,51,51,51,63,31],f:[15,31,24,63,63,24,24,24],
-    l:[48,48,48,48,48,48,48,48],'!':[56,56,56,48,48,0,48,48]}
+    l:[48,48,48,48,48,48,48,48]}
   let art='<path fill="#c1f565" fill-rule="evenodd" d="M2 1h6v1h2v2h1v4h-1v1H9v2H7V9H6v2H5V9H4v2H2V9H1V8H0V3h1V2h1z M2 5v2h2V5zM7 5v2h2V5zM5 7v1h1V7z"/><path fill="#15181e" d="M6 1h1v2H6v1H5V2h1z"/>'
   let x=14,fill='#f6f4ec'
   for(const c of $('brand').getAttribute('aria-label')){
@@ -880,7 +880,7 @@ function logo(){
     let p=''
     letters[c].forEach((v,y)=>{for(let i=0;i<6;i++) if(v&(32>>i)) p+='M'+(x+i)+' '+(y+2)+'h1v1h-1z'})
     art+='<path fill="'+fill+'" d="'+p+'"/>'
-    x+=c==='l'?3:c==='!'?4:7
+    x+=c==='l'?3:7
   }
   $('brand').innerHTML='<svg viewBox="0 0 '+(x-1)+' 12" shape-rendering="crispEdges" aria-hidden="true">'+art+'</svg>'
 }

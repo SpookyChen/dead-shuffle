@@ -1,4 +1,4 @@
-# Dead Shuffle !
+# Dead Shuffle
 
 **[▶ 開始遊戲](https://spookychen.github.io/dead-shuffle/)**　·　單人策略卡牌遊戲　·　繁體中文 / English / 日本語　·　v1.6
 
@@ -8,7 +8,7 @@
 
 ## 第一次玩
 
-1. 用手機或電腦開啟 [Dead Shuffle !](https://spookychen.github.io/dead-shuffle/)，直接點牌就能開始。若想重新洗牌，按右上角的「新遊戲」。
+1. 用手機或電腦開啟 [Dead Shuffle](https://spookychen.github.io/dead-shuffle/)，直接點牌就能開始。若想重新洗牌，按右上角的「新遊戲」。
 2. 預設為 **普通（8 HP）**，也可以選簡單（7 HP）或困難（9 HP）。初始牌序碼留白就會隨機洗牌，按「開始遊戲」進入牌桌。
 3. 找到獵槍，點一下查看傷害。同格造成 3 點傷害，相鄰 2 點，相距 2 格時 1 點，超過 2 格不能開槍。你可以按「取消」，等牠靠近再開槍。
 
