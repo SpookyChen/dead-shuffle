@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101117">
 <title>Dead Shuffle</title>
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACD0lEQVR42u3csQ2DMBBAUc8AQkoatsugGYo+CyCF4sB39kO/Bst+zQlEW9a3dFqzBYJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIemxvE9PqnaXvvfrtwHDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IBjhoOPwhEVHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwDEGjmwH/+RLNTjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADjhlwjBocgkNwCA7BITjggAMOOOCAAw444IADDs2DowVdTx5GtjXDAQcccMABBxxwwAEHHHfgqDhaj7qHcMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcc+cv2uSEccMABBxxwwAEHHHDAAcf1TYQDDjjggAMOOOCAAw44quMYdSysOH7DAQccgkNwOF044IDDL7DrjqlwwAEHHHAIDsEhOHqNu1HPyrZmOOCAAw444IADDjjggKNX2T4BrPjrBDjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADjs4LCrqinpVtzXDAAQcccMABBxxwwAGHBIfgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkOCQ3AIDsEhOASHkvcD68dO5YdWAWQAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACD0lEQVR42u3csQ2DMBBAUc8AQkoatsugGYo+CyCF4sB39kO/Bst+zQlEW9a3dFqzBYJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIemxvE9PqnaXvvfrtwHDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IBjhoOPwhEVHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwDEGjmwH/+RLNTjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADjhlwjBocgkNwCA7BITjggAMOOOCAAw444IADDs2DowVdTx5GtjXDAQcccMABBxxwwAEHHHfgqDhaj7qHcMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcc+cv2uSEccMABBxxwwAEHHHDAAcf1TYQDDjjggAMOOOCAAw44quMYdSysOH7DAQccgkNwOF044IDDL7DrjqlwwAEHHHAIDsEhOHqNu1HPyrZmOOCAAw444IADDjjggKNX2T4BrPjrBDjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADjs4LCrqinpVtzXDAAQcccMABBxxwwAGHBIfgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkOCQ3AIDsEhOASHkvcD68dO5YdWAWQAAAAASUVORK5CYII=">
 <style>
 :root{color-scheme:dark;--lime:#c1f565;--line:#383942;--muted:#b3b3c4;--bg:#101117;--gap:clamp(5px,.65vw,11px);--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 *{box-sizing:border-box}
@@ -308,6 +308,26 @@ html:is(:lang(ja),:lang(en)) .card .name{font-family:system-ui,sans-serif}
   .card:has(.auto-badge) .art{width:min(50%,5vh)}
 }
 
+/* Choose a single fixed site for the twelve-space board. */
+.sites{border:0;padding:0;margin:14px 0;min-width:0}
+.sites legend{color:white;font-weight:700;padding:0}
+.sites .choose{grid-template-columns:repeat(2,minmax(0,1fr))}
+#content .sites label{display:flex;gap:6px;align-items:center;justify-content:center;line-height:1.25;padding:8px 4px}
+#content .sites label:has(:checked) strong{color:var(--lime)}
+#content .sites label .art{width:42px;margin:0}
+.sites input{margin:0;flex:none}
+#content #siteHint{margin:4px 0 0;font-size:14px;line-height:1.45}
+.art.mutation{background:none;height:auto}
+#speed{position:absolute;right:18px;top:80px;padding:4px 9px;background:#1b1926f5;color:var(--lime);font-size:13px;font-weight:700;border:1px solid #baff6666;border-radius:5px}
+html:lang(en) .card:has(.mutation) .name{white-space:normal;line-height:1.04;font-size:clamp(10px,.86vw,14px)}
+@media(max-width:920px){#speed{right:12px;top:70px}}
+@media(max-width:710px){#speed{top:52px;right:8px;padding:2px 5px;font-size:10px}}
+@media(max-width:510px){
+  #content .sites label{font-size:12px;gap:4px}
+  #content .sites label .art{width:30px}
+  #content #siteHint{font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -342,6 +362,7 @@ html:is(:lang(ja),:lang(en)) .card .name{font-family:system-ui,sans-serif}
   </div>
   <div class="hud status"><span id="difficulty"></span><span class="round"><span data-i18n>回合</span> <b id="turn"></b></span></div>
   <span id="pause" data-i18n hidden>暫停移動</span>
+  <span id="speed" hidden></span>
   <div class="exit" aria-hidden="true"><div>EXIT <i data-icon="arrow"></i></div></div>
   <div class="path">
    <div id="walker">
@@ -396,7 +417,7 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     ['衝撞車','位移','退 2 格，最遠退到第 1 格。本回合不前進，即使已在第 1 格。退滿 2 格撞上障礙物，另造成 1 點傷害。'],
     ['荊棘牆','陷阱','首次移入時造成 1 點傷害，並跳過下一次移動。'],
     ['絆腳鋼絲','控制','喪屍跳過下一次移動。多個暫停效果不疊加。'],
-    ['偵察兵','控制','交換喪屍右方兩張可移動的牌，接著可立即使用另一張主動牌。'],
+    ['偵察兵','控制','交換喪屍右方任兩張牌，地點卡除外。接著可立即使用另一張符合條件的主動牌。'],
     ['喪屍血庫','地點','固定不可交換。每次移入立即回復 1 HP，不超過起始 HP。'],
     ['倖存路人','路人','沒有特殊效果，可與其他符合條件的牌交換。'],
     ['平民','路人','首次在此格結束喪屍階段時回復 1 HP，滿血時也會消耗。'],
@@ -409,23 +430,29 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
   const sites={bank:cards[8]}
   if(v15){
     cards[0].rule='同格造成 3 點傷害，相鄰 2 點，相距 2 格時 1 點。最遠射程 2 格。'
-    Object.assign(cards[9],{active:true,type:'控制',rule:'引導撤離：交換喪屍左方一張未使用的牌與右方一張可移動的牌。可選倖存路人自己。'})
+    Object.assign(cards[9],{active:true,type:'控制',rule:'引導撤離。交換喪屍左方一張未使用的牌與右方任一張牌。右方可選本牌或已用牌，兩側都不能選地點卡。'})
   }
   if(expires){
     for(const id of [5,6,11])cards[id].type='陷阱'
     for(const id of [7,9,10])cards[id].type='人類'
   }
   if(version==='1.7'){
+    sites.mutation={...cards[8],name:'突變區',rule:'開局在此或首次移入時永久加速。此後每個喪屍階段走兩步，每步 1 格，逐格結算。'}
     Object.assign(cards[3],{range:1,rule:'同格或相鄰時，將喪屍向左推 1 格，最遠退到第 1 格。'})
     Object.assign(cards[4],{range:2,rule:'同格或前後 2 格內。推退 2 格，最遠退到第 1 格，本回合不前進。退滿 2 格撞上障礙物，另造成 1 點傷害。'})
     Object.assign(cards[6],{range:1,rule:'同格或相鄰時，喪屍跳過下一次移動。暫停效果不疊加。'})
   }
-  // Opt in only for historical site simulations. All regular games use the Bank.
+  // These two sites are available only to historical simulations.
   if(v15&&experimentalSites){
     sites.slope={...cards[8],name:'陡坡',rule:'向右移入時，喪屍立即再前進 1 格。向左推入不觸發。'}
     sites.tunnel={...cards[8],name:'地下道',rule:'喪屍在地下道內時，不能使用攻擊牌。'}
   }
-  const cardAt=(s,id)=>id===8?sites[s.site??'bank']:cards[id]
+  const mutationCivilian={...cards[10],rule:'每一步結束時檢查。首次停在此格回復 1 HP，滿血時也會消耗。'}
+  function cardAt(s,id){
+    if(id===8)return sites[s.site??'bank']
+    if(id===10&&s.site==='mutation')return mutationCivilian
+    return cards[id]
+  }
   const order=cards.map(c=>c.id)
   const encode = board=>board.map(n=>n.toString(12)).join('').toUpperCase()
   function decode(code) {
@@ -444,7 +471,9 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
   function start(board=shuffle(),cap=v15?8:7,site='bank') {
     if(!Object.hasOwn(sites,site)||!levels.includes(cap)||board.length!==12||!order.every(c=>board.includes(c))) throw Error('牌局資料錯誤')
     const used=cards[board[0]].expires?[board[0]]:[]
-    return {...(v15?{site}:{}),board:board.slice(),z:0,cap,hp:cap,used,skip:false,result:'',turn:1}
+    const state={...(v15?{site}:{}),board:board.slice(),z:0,cap,hp:cap,used,skip:false,result:'',turn:1}
+    if(site==='mutation')state.fast=board[0]===8
+    return state
   }
   const movable=(s,i)=>Number.isInteger(i)&&i>s.z&&i<12&&s.board[i]!==8
   const canSwap=s=>s.board.filter((_,i)=>movable(s,i)).length>=2
@@ -455,14 +484,14 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     return {...s,board,used:ability==null?s.used.slice():s.used.concat(ability)}
   }
   function swap(s,pair,scout=false) {
-    if(!Array.isArray(pair)||pair.length!==2||pair[0]===pair[1]||!pair.every(i=>movable(s,i))) throw Error('只能交換右方兩張不同的可移動牌')
+    if(!Array.isArray(pair)||pair.length!==2||pair[0]===pair[1]||!pair.every(i=>movable(s,i))) throw Error('請選喪屍右方兩張不同的牌，地點卡除外')
     if(scout&&s.used.includes(7)) throw Error('偵察兵已使用')
     return exchange(s,pair,scout?7:null)
   }
   function rescueSwap(s,pair){
     // Check the left card before spending the Survivor, but after any Scout swap.
     if(!v15||s.used.includes(9)||!Array.isArray(pair)||pair.length!==2||
-       !pair.some(i=>rescueLeft(s,i))||!pair.some(i=>movable(s,i)))throw Error('請選左方一張未使用的牌與右方一張可移動的牌')
+       !pair.some(i=>rescueLeft(s,i))||!pair.some(i=>movable(s,i)))throw Error('請選喪屍左方一張未用牌和右方任一張牌，地點卡除外')
     return exchange(s,pair,9)
   }
   function effect(s,id) {
@@ -478,8 +507,8 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     else if(id===1&&d>1) reason='須同格或相鄰'
     else if(id===2&&d<3) reason='至少相距 3 格'
     else if(id===7&&!canSwap(s)) reason='可交換的牌不足'
-    else if(id===9&&!s.board.some((_,i)=>rescueLeft(s,i))) reason='左方沒有未使用的可移動牌'
-    else if(id===9&&!s.board.some((_,i)=>movable(s,i))) reason='右方沒有可移動牌'
+    else if(id===9&&!s.board.some((_,i)=>rescueLeft(s,i))) reason='左方沒有可交換的未用牌'
+    else if(id===9&&!s.board.some((_,i)=>movable(s,i))) reason='右方沒有可交換的牌'
     else if(id<=2) damage=id===2?(d>=6?2:1):(d===0?2:1)
     else if(id===4&&s.z>=2&&cards[s.board[s.z-2]].obstacle) damage=1
     return {reason,damage,d}
@@ -522,7 +551,10 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
         emit('{0}失效',0,cards[id].name)
       }
       if(id===8){
-        if(s.site==='slope'){
+        if(s.site==='mutation'&&!s.fast){
+          s.fast=true
+          emit('突變區啟動，喪屍永久加速')
+        }else if(s.site==='slope'){
           if(forward){emit('陡坡：再前進 1 格');move(to+1)}
         }else if((s.site??'bank')==='bank') health(1,cards[id].name)
       }
@@ -549,7 +581,10 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
       // Consume the pause in this turn's zombie phase, even at the left edge.
       if(card===6 || (card===4&&rules!=='1.3'&&s.hp>0)) s.skip=true
     }
-    if(s.hp){
+    // Decide the step count after pushes, before walking. The truck blocks
+    // the whole phase, whereas a normal stop consumes just one step.
+    const steps=s.fast&&card!==4?2:1
+    for(let step=0;step<steps&&s.hp&&!s.result;step++){
       if(s.skip){s.skip=false;emit('喪屍暫停移動')}
       else move(s.z+1)
       if(s.board[s.z]===10&&!s.used.includes(10)){
@@ -588,6 +623,18 @@ if(typeof module!=='undefined') module.exports={...Deck,createDeck}
 const GameText = (() => {
   const languages=['zh-Hant','en','ja']
   const rows=[
+    ["突變區","Mutation Zone","変異区域"],
+    ["選擇地點","Choose a site","地点を選択"],
+    ["開局在此或首次移入時永久加速。此後每個喪屍階段走兩步，每步 1 格，逐格結算。","Starting here or entering for the first time permanently speeds up the zombie. It takes two separate one-space steps per phase.","ここで開始するか初めて入ると、以後ずっと加速します。ゾンビフェイズごとに1マスずつ2回進み、各マスの効果を処理します。"],
+    ["每一步結束時檢查。首次停在此格回復 1 HP，滿血時也會消耗。","Check after each step. The first time the zombie ends a step here, it heals 1 HP. Spent even at full HP.","1歩ごとに判定します。初めてこのマスで1歩を終えると1 HP回復し、満タンでも使用済みになります。"],
+    ["突變區啟動，喪屍永久加速","Mutation Zone activated. The zombie stays accelerated.","変異区域が発動。以後ゾンビは加速します。"],
+    ["開局就在突變區，喪屍已加速。","The zombie starts in the Mutation Zone and is already accelerated.","変異区域からスタート。ゾンビは最初から加速しています。"],
+    ["加速中 · 暫停一步","Fast · 1 step blocked","加速中 · 1歩停止"],
+    ["加速中 · 每回合 2 步","Fast · 2 steps per turn","加速中 · 毎ターン2歩"],
+    ["喪屍每回合走兩步，逐格結算。兩步之間無法行動。","The zombie takes two steps each turn. Resolve each space separately. You cannot act between steps.","ゾンビは毎ターン2歩進み、各マスの効果を処理します。途中で行動はできません。"],
+    ["喪屍離開牌列前將 HP 降到 0。第一步踏入第 12 格時，第二步就能突破防線。","Reduce HP to 0 before the zombie escapes. If its first step lands on space 12, it can escape on the second.","ゾンビが脱出する前にHPを0にしましょう。1歩目でマス12に入ると、2歩目で脱出できます。"],
+    ["正常走入後從下回合加速。被推入則從本回合的喪屍階段加速。推退只檢查落點。","Walking in speeds up the next turn. Being pushed in speeds up this turn’s zombie phase. A push only checks the landing space.","歩いて入ると次のターンから、押し戻されて入るとそのターンのゾンビフェイズから加速します。押し戻すときは着地点だけを判定します。"],
+    ["第一步踩到未使用的荊棘牆或誘餌會取消第二步。絆腳鋼絲取消一步，路障只推退 1 格。","An unused Thorn Wall or Decoy on the first step cancels the second. Tripwire blocks one step. Barricade pushes back one space.","1歩目に未使用のいばらの壁かおとりを踏むと、2歩目は停止します。ワイヤーは1歩だけ止め、バリケードは1マス押し戻します。"],
     ["自動觸發","AUTO","自動発動"],
     ["人物失效","Lost cards","人物の失効"],
     ["{0}失效","{0} lost","{0}が使用不可に"],
@@ -604,10 +651,10 @@ const GameText = (() => {
     ["同格或前後 2 格內。推退 2 格，最遠退到第 1 格，本回合不前進。退滿 2 格撞上障礙物，另造成 1 點傷害。","Range 0–2 in either direction. Push back 2 spaces, stopping at space 1. No advance this turn. Deal 1 extra damage for a full 2-space push onto an obstacle.","同じマスか前後2マス以内。マス1を限度に2マス押し戻し、このターンの前進を止めます。2マス戻って障害物に当たると追加で1ダメージ。"],
     ["同格或相鄰時，喪屍跳過下一次移動。暫停效果不疊加。","On the same or an adjacent space, stop the zombie’s next advance. Stops do not stack.","同じマスか隣なら、次の前進を止めます。停止効果は重複しません。"],
     ["引導撤離","Guide to safety","避難誘導"],
-    ["引導撤離：交換喪屍左方一張未使用的牌與右方一張可移動的牌。可選倖存路人自己。","Guide to safety: Swap an unused card on the zombie’s left with a movable card on its right. The Survivor can be either card.","避難誘導：ゾンビの左側の未使用カード1枚と右側の移動可能なカード1枚を入れ替えます。生存者自身も選べます。"],
-    ["請選左方一張未使用的牌與右方一張可移動的牌","Choose an unused card on the left and a movable card on the right.","左側の未使用カードと右側の移動可能なカードを1枚ずつ選んでください。"],
-    ["左方沒有未使用的可移動牌","No unused movable card on the left","左側に未使用の移動可能なカードがありません"],
-    ["右方沒有可移動牌","No movable card on the right","右側に移動可能なカードがありません"],
+    ["引導撤離。交換喪屍左方一張未使用的牌與右方任一張牌。右方可選本牌或已用牌，兩側都不能選地點卡。","Guide to safety. Swap an unused card left of the zombie with any card on its right, even this one or a spent card. Exclude Site cards.","避難誘導。ゾンビの左側の未使用カード1枚と右側のカード1枚を交換します。右側はこのカードや使用済みカードも選べます。地点カードは交換できません。"],
+    ["請選喪屍左方一張未用牌和右方任一張牌，地點卡除外","Choose an unused card on the zombie’s left and any card on its right, excluding Site cards.","ゾンビの左側の未使用カード1枚と右側のカード1枚を選んでください。地点カードは除きます。"],
+    ["左方沒有可交換的未用牌","No eligible unused card on the left","左側に交換できる未使用カードがありません"],
+    ["右方沒有可交換的牌","No eligible card on the right","右側に交換できるカードがありません"],
     ["再選右方一張牌，可選已用牌。","Now pick a card on the right. Used cards are allowed.","次は右側のカードを選択。使用済みでも構いません。"],
     ["再選左方一張未使用的牌。","Now pick an unused card on the left.","次は左側の未使用カードを選択。"],
     ["確認兩次交換","Confirm both swaps","両方の交換を確定"],
@@ -668,7 +715,7 @@ const GameText = (() => {
     ["本局已結束，點選卡牌可查看能力。","Game over. Tap any card to see its effect.","ゲーム終了。カードをタップすると効果を確認できます。"],
     ["查看結果","Results","結果を見る"],
     ["偵察兵換位","Scout swap","偵察兵の入れ替え"],
-    ["選擇喪屍右方兩張牌。血庫固定，已使用的牌仍可交換。","Pick two cards to the right of the zombie. Used cards can move, but the Blood Bank stays put.","ゾンビの右側から2枚選びます。使用済みのカードも選べますが、血液バンクは動かせません。"],
+    ["選擇喪屍右方兩張牌。已用牌可選，地點卡除外。","Pick two cards to the zombie’s right. Spent cards are allowed. Exclude Site cards.","ゾンビの右側からカードを2枚選んでください。使用済みのカードも選べます。地点カードは除きます。"],
     ["已選第 {0} 格的{1}，請選第二張牌。","Selected {1} on space {0}. Pick a second card.","マス{0}の「{1}」を選択中。もう1枚選んでください。"],
     ["，換位後可再出牌。",". Play another card after swapping.","。入れ替えた後にもう1枚使えます。"],
     ["，上方為換位預覽。",". Preview shown above.","。入れ替え後の配置を表示中です。"],
@@ -685,7 +732,7 @@ const GameText = (() => {
     ["確認使用","Confirm","使用する"],
     ["選擇主動牌","Choose a card","カードを選択"],
     ["點選一張可用的主動牌，再確認使用。","Select an available active card, then confirm.","使用できるアクティブカードを1枚選んで確定します。"],
-    ["血庫固定，不能交換","The Blood Bank cannot move.","血液バンクは固定です"],
+    ["地點卡固定，不能交換","Site cards are fixed and cannot be swapped.","地点カードは固定され、交換できません。"],
     ["只能交換喪屍右方的牌","Only cards to the right can move.","ゾンビの右側のカードだけ交換できます"],
     ["已回到第 {0} 回合開始時","Back to the start of turn {0}","ターン{0}の開始時に戻りました"],
     ["回合結算","Resolving turn","ターン処理中"],
@@ -715,7 +762,7 @@ const GameText = (() => {
     ["退 2 格，最遠退到第 1 格。本回合不前進，即使已在第 1 格。退滿 2 格撞上障礙物，另造成 1 點傷害。","Push back up to 2 spaces and stop movement this turn, even on space 1. Deal 1 extra damage if the zombie moves back 2 full spaces onto an obstacle.","最大2マス押し戻し、このターンの前進を止めます。マス1でも停止します。ちょうど2マス戻って障害物に当たると追加で1ダメージ。"],
     ["首次移入時造成 1 點傷害，並跳過下一次移動。","On first entry, deal 1 damage and stop the next advance.","初めて入ったときに1ダメージを与え、次の前進を止めます。"],
     ["喪屍跳過下一次移動。多個暫停效果不疊加。","Stop the next advance. Multiple stops do not stack.","次の前進を止めます。停止効果は重複しません。"],
-    ["交換喪屍右方兩張可移動的牌，接著可立即使用另一張主動牌。","Swap two movable cards to the right of the zombie. You may then use another active card immediately.","ゾンビの右側にある移動可能な2枚を入れ替え、その後すぐ別のカードを1枚使えます。"],
+    ["交換喪屍右方任兩張牌，地點卡除外。接著可立即使用另一張符合條件的主動牌。","Swap any two cards to the zombie’s right except Site cards. Then you may use any other eligible active card.","ゾンビの右側のカード2枚を交換します。地点カードは除きます。その後、使用可能な別のアクティブカードを1枚使えます。"],
     ["固定不可交換。每次移入立即回復 1 HP，不超過起始 HP。","Cannot move. Each time the zombie enters, it heals 1 HP up to its starting HP.","移動不可。ゾンビが入るたびに初期HPを上限に1 HP回復します。"],
     ["沒有特殊效果，可與其他符合條件的牌交換。","No special effect. Can be swapped like any other movable card.","特殊効果はありません。通常のルールで入れ替えられます。"],
     ["首次在此格結束喪屍階段時回復 1 HP，滿血時也會消耗。","Heal 1 HP the first time the zombie ends its phase here. Consumed even at full HP.","ゾンビが初めてこのマスで行動を終えると1 HP回復します。HPが満タンでも消費します。"],
@@ -727,7 +774,7 @@ const GameText = (() => {
     ["可交換的牌不足","Too few cards to swap","交換できるカードが不足"],
     ["請輸入完整的 12 碼牌序，0～9、A、B 各出現一次。","Enter a 12-character code using 0–9, A and B exactly once each.","0～9、A、Bを1回ずつ使った12文字の配置コードを入力してください。"],
     ["牌局資料錯誤","Invalid game data.","ゲームデータが正しくありません。"],
-    ["只能交換右方兩張不同的可移動牌","Pick two different movable cards on the right.","右側の移動可能なカードを2枚選んでください。"],
+    ["請選喪屍右方兩張不同的牌，地點卡除外","Choose two distinct cards to the right of the zombie, excluding Site cards.","ゾンビの右側から異なるカードを2枚選んでください。地点カードは除きます。"],
     ["偵察兵已使用","Scout already used.","偵察兵は使用済みです。"],
     ["沒有這張卡","Unknown card.","カードが見つかりません。"],
     ["遊戲已結束","The game is over.","ゲームは終了しました。"],
@@ -755,7 +802,7 @@ const GameText = (() => {
     ["在喪屍離開第 12 格前，將牠的 HP 降到 0。喪屍站在第 12 格時，你還有一次行動機會。","Reduce the zombie’s HP to 0 before it leaves space 12. You can still act while it’s on the last space.","ゾンビがマス12を通り過ぎる前にHPを0にしましょう。マス12にいる間も行動できます。"],
     ["每回合選一個行動","Choose one action each turn","毎ターン、行動を1つ選ぶ"],
     ["點卡牌查看效果，再按「確認使用」。只要符合條件，喪屍左方或腳下的主動牌也能使用。已用牌的能力不能再用。","Tap a card to see its effect, then tap Confirm. Cards under or behind the zombie still work if in range. Each active ability can be used once.","カードをタップして効果を確認し、「使用する」を押します。条件を満たせばゾンビの足元や左側のカードも使えます。各能力は1回限りです。"],
-    ["選喪屍目前右方兩張不同的牌，無須相鄰。已用牌可移動，血庫固定。偵察兵能在換位後再使用一張主動牌。","Pick any two cards to the zombie’s right. They needn’t be adjacent. Used cards can move, but the Blood Bank is fixed. The Scout lets you use another card after swapping.","ゾンビの右側の2枚を選びます。隣同士でなくても、使用済みでも交換できます。血液バンクは固定です。偵察兵で交換すれば、続けて別のカードを1枚使えます。"],
+    ["選喪屍右方兩張不同的牌，無須相鄰。已用牌可選，地點卡除外。偵察兵換位後可再用一張符合條件的主動牌。","Choose any two cards to the zombie’s right. They needn’t be adjacent. Spent cards are allowed. Exclude Site cards. The Scout may use another eligible active card after swapping.","ゾンビの右側から異なるカードを2枚選びます。隣同士でなくても、使用済みでも交換できます。地点カードは除きます。偵察兵で交換すれば、続けて使用可能な別のアクティブカードを1枚使えます。"],
     ["不出牌，直接進入喪屍階段。","Play no card and go straight to the zombie phase.","カードを使わずゾンビの行動に移ります。"],
     ["喪屍階段","Zombie phase","ゾンビの行動"],
     ["喪屍通常向右走 1 格。路障推回後仍會前進，除非移動被暫停。推移只檢查落點。開局放置不算移入。","The zombie moves one space right unless stopped, even after a Barricade push. Only the landing space triggers effects during a push. Starting on a card does not trigger entry effects.","通常は右へ1マス進みます。バリケードで戻されても停止効果がなければ前進します。押し戻すときは着地点だけが対象です。初期配置では進入時の効果は発動しません。"],
@@ -810,8 +857,7 @@ if(typeof module!=='undefined') module.exports=GameText
 
 </script>
 <script>
-// Read earlier keys without overwriting them. Only the original twelve cards
-// are playable in the release. Other experimental games stay in their old store.
+// Read earlier keys without overwriting them. Keep experimental sites out.
 const Saves=(()=>{
   const key='deadShuffle.v1.7'
   const v16='deadShuffle.v1.6'
@@ -844,7 +890,8 @@ const Saves=(()=>{
     const records=Array.isArray(saved)?saved:
       [get(trial+'.sites.records')??get(trial+'.records'),get(previous+'.records')]
         .filter(Array.isArray).flat().filter(bank).sort((a,b)=>b.ended-a.ended).slice(0,100)
-    return {active:bank(active)?active:prior,records}
+    const current=bank(active)||(active?.version==='1.7'&&active.site==='mutation'&&Array.isArray(active.moves))
+    return {active:current?active:prior,records}
   }
   return {key,load,games}
 })()
@@ -911,8 +958,21 @@ const previousDeck=createDeck(true)
 const v16Deck=createDeck(true,{expirePeople:true})
 let ruleset=Deck
 const typeIcon={'攻擊':'sword','位移':'push','控制':'time','陷阱':'trap','地點':'pin','路人':'user','人類':'user'}
+// Pixel art for the alternate site. The original sprite sheet contains the Bank.
+const mutationArt=`<svg class="art mutation" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+  <path fill="#0c0a18" d="M9 5h14v1h3v8h-1v2h1v4h-1v3h1v5h-2v1H8v-1H6v-5h1v-3H6v-4h1v-2H6V6h3z"/>
+  <path fill="#50516a" d="M8 7h16v20H8z"/><path fill="#292940" d="M19 7h5v20h-5z"/>
+  <path fill="#9294a3" d="M9 8h2v18H9zM7 7h18v2H7zm0 10h18v2H7zm0 8h18v2H7z"/>
+  <path fill="#4c435a" d="M19 8h6v1h-6zm0 10h6v1h-6zm0 8h6v1h-6z"/>
+  <path fill="#55ae2a" d="M10 5h12v2h3v4h-2v4h-2V9h-8v3h-2v-2H8V7h2zM6 26h4v1h5v2h-3v1H4v-2h2z"/>
+  <path fill="#b3f532" d="M8 6h5V4h4v1h5v1h2v2H12v2h-1V8H8zM6 27h4v1h3v1H5v-1h1zM20 1h2v2h-2zM6 2h2v2H6zM26 11h2v2h-2z"/>
+  <path fill="#edff89" d="M10 6h7v1h-7zM14 4h2v1h-2zM21 6h2v1h-2zM6 27h2v1H6z"/>
+  <path fill="#15101e" d="M10 12h12v12H10z"/><path fill="#ffbe31" d="M11 13h10v10H11z"/>
+  <path fill="#221525" d="M12 15h2v1h1v1h-3zm6 0h2v2h-3v-1h1zm-3 2h2v2h-2zm0 3h2v1h1v1h-4v-1h1z"/>
+</svg>`
+const siteName=record=>tr(Deck.sites[record.site??'bank'].name)
 const people=[7,9,10] // 偵察兵、倖存路人、平民
-const art=id=>'<span aria-hidden="true" class="art'+(people.includes(id)?' face-left':'')+'" style="--x:'+(id%4*100/3)+'%;--y:'+Math.floor(id/4)*50+'%"></span>'
+const art=(id,site=game.site)=>id===8&&site==='mutation'?mutationArt:'<span aria-hidden="true" class="art'+(people.includes(id)?' face-left':'')+'" style="--x:'+(id%4*100/3)+'%;--y:'+Math.floor(id/4)*50+'%"></span>'
 const button=(act,label,ic='',cls='',off=false)=>'<button data-do="'+act+'" class="'+cls+'" '+(off?'disabled':'')+'>'+(ic?icon(ic):'')+label+'</button>'
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const {key,load}=Saves
@@ -995,11 +1055,11 @@ const summary=t=>t.events.map(e=>GameText.eventText(e,tr)).join('  ·  ')
 function snapshot(){
   return {...game,undos:undoCount,moves:turns.map(t=>t.move),result:s.result,hp:s.hp}
 }
-function init(board,cap=8,resume=null){
+function init(board,cap=8,resume=null,site=resume?.site??'bank'){
   const v=resume?(resume.version??'1.3'):version
   ruleset=v===version?Deck:v==='1.6'?v16Deck:v==='1.5'?previousDeck:legacy
-  game={...(ruleset.v15?{site:'bank',survivor:true}:{}),code:encode(board),cap,date:Date.now(),version:v}
-  s=base=ruleset.start(board,cap);turns=[];undoCount=0
+  game={...(ruleset.v15?{site,survivor:true}:{}),code:encode(board),cap,date:Date.now(),version:v}
+  s=base=ruleset.start(board,cap,site);turns=[];undoCount=0
   if(resume){
     game.date=resume.date;undoCount=resume.undos||0
     if(resume.note)game.note=resume.note
@@ -1024,11 +1084,12 @@ function autoBadge(c){
   return c.automatic?'<span class="auto-badge">'+tr('自動觸發')+'</span>':''
 }
 function openingSummary(){
-  const first=ruleset.cards[base.board[0]]
+  if(base.fast)return tr('開局就在突變區，喪屍已加速。')
+  const first=ruleset.cardAt(base,base.board[0])
   return first.expires?tr('開局第 1 格的{0}已失效。',tr(first.name)):tr('遊戲開始，喪屍出現在第 1 格。')
 }
 function cardMarkup(id,i,state){
-  const c=ruleset.cards[id],used=state.used.includes(id),tag=id===8?'lock':c.obstacle?'wall':''
+  const c=ruleset.cardAt(state,id),used=state.used.includes(id),tag=id===8?'lock':c.obstacle?'wall':''
   const picking=mode==='swap'||mode==='scout'||mode==='rescue'
   const chosen=picking?pair.includes(i):selected===i
   const dim=picking&&!canPick(i)
@@ -1043,7 +1104,9 @@ function render(){
   document.querySelector('.ver').textContent='v'+game.version
   $('difficulty').textContent=level(s.cap,game.version)
   $('difficulty').className=s.cap===ruleset.levels.at(-1)?'hard':''
-  $('pause').hidden=!s.skip||s.result
+  $('pause').hidden=!s.skip||s.fast||s.result
+  $('speed').hidden=!s.fast||s.result
+  $('speed').textContent=s.skip?tr('加速中 · 暫停一步'):tr('加速中 · 每回合 2 步')
   $('track').innerHTML=s.board.map((_,i)=>'<div class="stop '+(s.z===i?'here':s.z>i?'past':'')+'"><span>'+pad(i+1)+'</span></div>').join('')
   const focused=document.activeElement?.dataset.slot
   $('cards').innerHTML=now.board.map((id,i)=>cardMarkup(id,i,now)).join('')
@@ -1055,7 +1118,8 @@ function render(){
 }
 function context(){
   let mark=icon('cursor'),title=tr('你的回合'),hint=tr('在喪屍離開第 12 格前消滅牠。點選卡牌查看效果。')
-  if(ruleset.cards[7].expires&&!turns.length)hint=base.used.length?openingSummary():tr('趁喪屍抵達前，使用或移走偵察兵與倖存路人。')
+  if(s.fast)hint=tr('喪屍每回合走兩步，逐格結算。兩步之間無法行動。')
+  else if(ruleset.cards[7].expires&&!turns.length)hint=base.used.length?openingSummary():tr('趁喪屍抵達前，使用或移走偵察兵與倖存路人。')
   else if(ruleset.v15&&!turns.length)hint=tr('試試偵察兵接倖存路人，在同一回合交換兩次。')
   const use=button('use',tr('使用能力'),'cross','lime')
   const exchange=button('swap',tr('交換位置'),'swap','',!canSwap(s))
@@ -1070,7 +1134,7 @@ function context(){
   }else if(mode==='rescue'){
     mark=art(9)
     title=tr('引導撤離')+'　'+pair.length+' / 2'
-    hint=tr('請選左方一張未使用的牌與右方一張可移動的牌')
+    hint=tr('請選喪屍左方一張未用牌和右方任一張牌，地點卡除外')
     if(pair.length===1)hint=pair[0]<s.z?tr('再選右方一張牌，可選已用牌。'):tr('再選左方一張未使用的牌。')
     if(pair.length===2){
       const before=beforeRescue()
@@ -1081,7 +1145,7 @@ function context(){
     const scout=mode==='scout'
     mark=scout?art(7):icon('swap')
     title=(scout?tr('偵察兵換位'):tr('交換位置'))+'　'+pair.length+' / 2'
-    hint=tr('選擇喪屍右方兩張牌。血庫固定，已使用的牌仍可交換。')
+    hint=tr('選擇喪屍右方兩張牌。已用牌可選，地點卡除外。')
     if(pair.length===1)hint=tr('已選第 {0} 格的{1}，請選第二張牌。',pair[0]+1,tr(ruleset.cards[s.board[pair[0]]].name))
     if(pair.length===2)hint=pair.map(i=>tr('第 {0} 格',i+1)+' '+tr(ruleset.cards[s.board[i]].name)).join(' ↔ ')+(scout?tr('，換位後可再出牌。'):tr('，上方為換位預覽。'))
     actions=button('confirmSwap',scout?tr('換位並選牌'):tr('確認交換'),'swap','lime',pair.length!==2)+cancel
@@ -1092,7 +1156,7 @@ function context(){
       actions=button('finishScout',tr('只換位'),'check','lime')+cancel
     }
     if(index!==null){
-      const id=now.board[index],c=ruleset.cards[id],{reason,damage,d}=ruleset.effect(now,id)
+      const id=now.board[index],c=ruleset.cardAt(now,id),{reason,damage,d}=ruleset.effect(now,id)
       mark=art(id)
       title=tr(c.name)+(c.obstacle?' · '+tr('障礙物'):'')+(reason?' · '+(c.automatic&&!now.used.includes(id)?tr('自動觸發'):tr(reason)):damage?' · '+tr('{0} 傷害',damage):'')
       if(id===4&&!reason)title+=' · '+(now.z?tr('退到第 {0} 格',Math.max(1,now.z-1)):tr('原地停留'))
@@ -1117,8 +1181,8 @@ function select(i){
   if(s.result){showCards(i);return}
   if(mode==='swap'||mode==='scout'||mode==='rescue'){
     if(!canPick(i)){
-      if(s.board[i]===8)toast(tr('血庫固定，不能交換'))
-      else toast(mode==='rescue'?tr('請選左方一張未使用的牌與右方一張可移動的牌'):tr('只能交換喪屍右方的牌'))
+      if(s.board[i]===8)toast(tr('地點卡固定，不能交換'))
+      else toast(mode==='rescue'?tr('請選喪屍左方一張未用牌和右方任一張牌，地點卡除外'):tr('只能交換喪屍右方的牌'))
       return
     }
     if(pair.includes(i))pair=pair.filter(x=>x!==i)
@@ -1217,45 +1281,55 @@ function dialog(title,html){
 }
 function newDialog(restart=false,record=null){
   const cap=record?.cap??(ruleset===legacy&&!restart?8:s.cap)
+  const site=(record??game).site??'bank'
+  const choices=Object.entries(Deck.sites).map(([value,c])=>
+    '<label><input type="radio" name="site" value="'+value+'" '+(site===value?'checked':'')+'>'+
+    art(8,value)+'<strong>'+tr(c.name)+'</strong></label>').join('')
   dialog((restart?tr('重玩相同牌序'):tr('新遊戲'))+' · v'+version,
     '<form id="newForm"><strong>'+tr('選擇難度')+'</strong><div class="choose">'+levels.map(h=>'<label><input type="radio" value="'+h+'" name="level" '+(h===cap?'checked':'')+'>'+level(h)+'<span>'+h+' HP</span></label>').join('')+'</div>'+
+    '<fieldset class="sites"><legend>'+tr('選擇地點')+'</legend><div class="choose">'+choices+'</div>'+
+    '<p id="siteHint" aria-live="polite">'+tr(Deck.sites[site].rule)+'</p></fieldset>'+
     '<label for="deckInput">'+tr('初始牌序碼（留白隨機洗牌）')+'</label><input id="deckInput" type="text" placeholder="'+tr('隨機牌序')+'" autocomplete="off" maxlength="12" value="'+esc(record?.code??(restart?game.code:''))+'">'+
     '<div id="err" role="alert"></div>'+(turns.length&&!s.result?'<p>'+tr('開始新局會結束目前的試玩，未完成的牌局不列入勝率。')+'</p>':'')+
     '<div class="row"><button class="lime" type="submit">'+icon('shuffle')+tr('開始遊戲')+'</button><button type="button" data-do="close">'+tr('取消')+'</button></div></form>')
+  $('newForm').elements.site.forEach(input=>input.onchange=()=>{
+    $('siteHint').textContent=tr(Deck.sites[input.value].rule)
+  })
   $('newForm').onsubmit=e=>{
     e.preventDefault()
     try {
       const code=$('deckInput').value.trim()
       const b=code?decode(code):Deck.shuffle()
       const form=new FormData(e.target)
-      init(b,Number(form.get('level')))
+      init(b,Number(form.get('level')),null,form.get('site'))
       modal.close();tone(630)
     }catch(err){$('err').textContent=tr(err.message)}
   }
 }
 function showCards(i=null){
-  const list=i===null?ruleset.cards:[ruleset.cards[s.board[i]]]
+  const list=i===null?ruleset.cards.map(c=>ruleset.cardAt(s,c.id)):[ruleset.cardAt(s,s.board[i])]
   dialog(i===null?tr('卡牌圖鑑'):tr('卡牌效果'),list.map(c=>'<div class="entry">'+art(c.id)+'<div><strong>'+tr(c.name)+'</strong> · '+tr(c.type)+(c.obstacle?' · '+tr('障礙物'):'')+autoBadge(c)+'<br>'+cardRule(c)+'</div></div>').join('')+(i===null?button('rules',tr('返回規則')):''))
 }
 function rules(){
+  const mutation=s.site==='mutation'
   const heading=text=>'<h3>'+tr(text)+'</h3>'
   const para=(text,label)=>'<p>'+(label?'<strong>'+tr(label)+'</strong> ':'')+tr(text)+'</p>'
   dialog(tr('遊戲規則'),[
-    para('在喪屍離開第 12 格前，將牠的 HP 降到 0。喪屍站在第 12 格時，你還有一次行動機會。'),
+    mutation?para('喪屍離開牌列前將 HP 降到 0。第一步踏入第 12 格時，第二步就能突破防線。'):para('在喪屍離開第 12 格前，將牠的 HP 降到 0。喪屍站在第 12 格時，你還有一次行動機會。'),
     heading('每回合選一個行動'),
     para('點卡牌查看效果，再按「確認使用」。只要符合條件，喪屍左方或腳下的主動牌也能使用。已用牌的能力不能再用。','使用能力'),
     ruleset===Deck?para('路障和絆腳鋼絲限同格或前後 1 格，衝撞車限同格或前後 2 格內。偵察兵換位後依新位置判定。','發動距離'):'',
-    para('選喪屍目前右方兩張不同的牌，無須相鄰。已用牌可移動，血庫固定。偵察兵能在換位後再使用一張主動牌。','交換位置'),
+    para('選喪屍右方兩張不同的牌，無須相鄰。已用牌可選，地點卡除外。偵察兵換位後可再用一張符合條件的主動牌。','交換位置'),
     ruleset.v15?para(ruleset.cards[9].rule,ruleset.cards[9].name):'',
     ruleset.v15?para('偵察兵換位後可接著使用倖存路人。兩張牌各用一次，第二次換位後直接進入喪屍階段。','偵察兵'):'',
     para('不出牌，直接進入喪屍階段。','跳過回合'),
     heading('喪屍階段'),
     ruleset.cards[7].expires?para('偵察兵與倖存路人若在開局第 1 格，或被喪屍踩到，立即標為已使用。能力不會發動，退回也不會恢復。','人物失效'):'',
-    para('荊棘牆與誘餌在首次移入時觸發，血庫每次移入都觸發。平民在喪屍階段結束時判定。路障和絆腳鋼絲由你主動使用。','自動觸發'),
-    para('喪屍通常向右走 1 格。路障推回後仍會前進，除非移動被暫停。推移只檢查落點。開局放置不算移入。'),
+    mutation?para(Deck.sites.mutation.rule,'突變區'):para('荊棘牆與誘餌在首次移入時觸發，血庫每次移入都觸發。平民在喪屍階段結束時判定。路障和絆腳鋼絲由你主動使用。','自動觸發'),
+    mutation?para('正常走入後從下回合加速。被推入則從本回合的喪屍階段加速。推退只檢查落點。'):para('喪屍通常向右走 1 格。路障推回後仍會前進，除非移動被暫停。推移只檢查落點。開局放置不算移入。'),
     para('喪屍後退 2 格，最遠退到第 1 格。即使無法後退，牠本回合也不前進。撞上荊棘牆或誘餌時，暫停不累加。下回合恢復正常移動。','衝撞車'),
-    para('每次移入立即回復 1 HP。','喪屍血庫'),
-    para('只在首次停在該格結束喪屍階段時回復 1 HP。回血不超過起始 HP。','平民'),
+    mutation?para('第一步踩到未使用的荊棘牆或誘餌會取消第二步。絆腳鋼絲取消一步，路障只推退 1 格。'):para('每次移入立即回復 1 HP。','喪屍血庫'),
+    mutation?para(ruleset.cardAt(s,10).rule,'平民'):para('只在首次停在該格結束喪屍階段時回復 1 HP。回血不超過起始 HP。','平民'),
     para('退滿 2 格撞上路障、絆腳鋼絲或荊棘牆時，額外造成 1 點傷害。已使用的障礙物仍然有效。','障礙物'),
     heading('真人試玩'),
     para('按「上一步」回到上一回合開始時，可連續退回。偵察兵的換位與額外行動會一起撤回。牌桌快捷鍵為 Ctrl + Z 或 ⌘ + Z。'),
@@ -1268,24 +1342,24 @@ function logs(record=null){
   const list=(record?replay(record).turns:turns).map((t,i)=>{
     return '<div class="entry"><span class="id">'+pad(i+1)+'</span><div class="grow">'+summary(t)+'</div><strong>'+t.state.hp+' HP</strong></div>'
   }).reverse().join('')
-  dialog(tr('回合紀錄'),'<p>v'+esc(info.version??'1.3')+' · '+tr('初始 {0} HP',info.cap)+' · '+tr('牌序')+' '+esc(info.code)+'</p>'+(list||'<p>'+tr('尚未行動。每回合結束後，這裡會記下卡牌效果、位移與血量。')+'</p>')+(record?button('records',tr('回到試玩紀錄')):''))
+  dialog(tr('回合紀錄'),'<p>v'+esc(info.version??'1.3')+' · '+siteName(info)+' · '+tr('初始 {0} HP',info.cap)+' · '+tr('牌序')+' '+esc(info.code)+'</p>'+(list||'<p>'+tr('尚未行動。每回合結束後，這裡會記下卡牌效果、位移與血量。')+'</p>')+(record?button('records',tr('回到試玩紀錄')):''))
 }
 const pct=(wins,n)=>n?(wins/n*100).toFixed(1)+'%':'—'
 function records(){
-  const stats=levels.map(h=>{
-    const group=historyList.filter(r=>r.version===version&&r.cap===h&&r.survivor)
+  const stats=Object.keys(Deck.sites).map(site=>'<h3>'+siteName({site})+'</h3>'+levels.map(h=>{
+    const group=historyList.filter(r=>r.version===version&&r.cap===h&&r.survivor&&(r.site??'bank')===site)
     const wins=group.filter(r=>r.result==='win').length
     return '<div class="entry"><strong class="grow">'+level(h)+' · '+h+' HP</strong><span>'+tr('{0} 勝 / {1} 局',wins,group.length)+'</span><span class="id">'+pct(wins,group.length)+'</span></div>'
-  }).join('')
+  }).join('')).join('')
  dialog(tr('試玩紀錄'),'<p>'+tr('保留最近 100 局已完成的遊戲。勝率只計 v{0}，包含復原與重玩的牌局。',version)+(persistent?tr('紀錄只存在此瀏覽器。'):tr('無法儲存於本機，請在離開前匯出紀錄。'))+'</p>'+stats+
     (historyList.length?'<div class="row">'+button('export',tr('匯出試玩紀錄'),'chart')+'</div><h3>'+tr('已完成牌局')+'</h3>':'<p>'+tr('完成第一局後，可以在這裡查看勝率和操作紀錄。')+'</p>')+
-    historyList.map((r,i)=>'<div class="entry"><div class="grow"><strong>'+(r.result==='win'?tr('勝利'):tr('失敗'))+' · '+level(r.cap,r.version??'1.3')+' · '+tr('{0} 回合',r.moves.length)+'</strong><small>v'+esc(r.version??'1.3')+' · '+new Date(r.ended).toLocaleString(document.documentElement.lang)+' · '+tr('復原 {0} 次',r.undos)+'<br>'+esc(r.code)+'</small>'+esc(r.note??'')+'</div>'+button('log-'+i,tr('回顧'))+button('again-'+i,tr('重玩'))+'</div>').join(''))
+    historyList.map((r,i)=>'<div class="entry"><div class="grow"><strong>'+(r.result==='win'?tr('勝利'):tr('失敗'))+' · '+level(r.cap,r.version??'1.3')+' · '+tr('{0} 回合',r.moves.length)+'</strong><small>v'+esc(r.version??'1.3')+' · '+siteName(r)+' · '+new Date(r.ended).toLocaleString(document.documentElement.lang)+' · '+tr('復原 {0} 次',r.undos)+'<br>'+esc(r.code)+'</small>'+esc(r.note??'')+'</div>'+button('log-'+i,tr('回顧'))+button('again-'+i,tr('重玩'))+'</div>').join(''))
 }
 function resultDialog(){
   const win=s.result==='win'
   const rec=historyList.find(r=>r.date===game.date)
   dialog(win?tr('防守成功！'):tr('防線失守'), '<p>'+(win?tr('你在第 {0} 格消滅了喪屍。',s.z+1):tr('喪屍帶著 {0} HP 離開了牌列。',s.hp))+'</p>'+
-   '<div class="entry">'+level(s.cap,game.version)+' · '+s.cap+' HP · '+tr('{0} 回合',turns.length)+' · '+tr('復原 {0} 次',undoCount)+'</div>'+
+   '<div class="entry">'+siteName(game)+' · '+level(s.cap,game.version)+' · '+s.cap+' HP · '+tr('{0} 回合',turns.length)+' · '+tr('復原 {0} 次',undoCount)+'</div>'+
    (rec?'<label for="note">'+tr(persistent?'試玩筆記（自動儲存）':'試玩筆記（暫存於分頁）')+'</label><textarea id="note" maxlength="500" rows="3" placeholder="'+tr('哪個回合讓你改變了策略？')+'">'+esc(rec.note??'')+'</textarea>':'')+
    '<div class="row">'+button('undo',tr('上一步'),'undo')+button('restart',tr('同局重玩'),'refresh')+button('new',tr('新遊戲'),'shuffle','lime')+'</div><div class="row">'+button('log',tr('查看回合紀錄'),'history','quiet')+button('close',tr('檢視牌桌'),'','quiet')+'</div>')
   if(rec)$('note').oninput=e=>{rec.note=e.target.value;save(recordsKey,historyList)}
@@ -1293,7 +1367,7 @@ function resultDialog(){
 function exportRecords(){
  const data=historyList.map(r=>{
    const history=replay(r)
-   return {...r,version:r.version??'1.3',initial:history.base.board.map(id=>tr(Deck.cards[id].name)),moves:history.turns.map(t=>{
+   return {...r,version:r.version??'1.3',initial:history.base.board.map(id=>tr(Deck.cardAt(history.base,id).name)),moves:history.turns.map(t=>{
      return {action:t.move,log:summary(t),hp:t.state.hp,position:t.state.z+1}
    })}
  })
