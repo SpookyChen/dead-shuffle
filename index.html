@@ -727,7 +727,7 @@ const GameText = (() => {
     ["{0} 傷害","Damage {0}","{0}ダメージ"],
     ["退到第 {0} 格","Back to space {0}","マス{0}まで戻る"],
     ["原地停留","Stay in place","その場に留まる"],
-    ["距離 {0} 格。","Distance {0}. ","距離は{0}マス。"],
+    ["距離 {0} 格","Distance {0}","距離{0}マス"],
     ["開始換位","Start swap","交換開始"],
     ["確認使用","Confirm","使用する"],
     ["選擇主動牌","Choose a card","カードを選択"],
@@ -1162,8 +1162,9 @@ function context(){
       const id=now.board[index],c=ruleset.cardAt(now,id),{reason,damage,d}=ruleset.effect(now,id)
       mark=art(id)
       title=tr(c.name)+(c.obstacle?' · '+tr('障礙物'):'')+(reason?' · '+(c.automatic&&!now.used.includes(id)?tr('自動觸發'):tr(reason)):damage?' · '+tr('{0} 傷害',damage):'')
+      if(id<=2||c.range!=null)title+=' · '+tr('距離 {0} 格',d)
       if(id===4&&!reason)title+=' · '+(now.z?tr('退到第 {0} 格',Math.max(1,now.z-1)):tr('原地停留'))
-      hint=(id<=2||c.range!=null?tr('距離 {0} 格。',d):'')+cardRule(c)
+      hint=cardRule(c)
       if(selected!==null){
         actions=button('use',(id===7||(ruleset.v15&&id===9))?tr('開始換位'):tr('確認使用'),'check','lime',!!reason)+(extra?button('finishScout',tr('只換位')):exchange)+cancel
       }
