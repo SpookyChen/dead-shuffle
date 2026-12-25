@@ -334,7 +334,7 @@ html:lang(en) .card:has(.mutation) .name{white-space:normal;line-height:1.04;fon
 <header>
  <nav class="wrap">
   <div id="brand" role="img" aria-label="Dead Shuffle"></div>
-  <span class="ver">v1.7</span>
+  <span class="ver">v1.8</span>
   <div class="spacer"></div>
   <label class="language">
    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -406,8 +406,8 @@ html:lang(en) .card:has(.mutation) .name{white-space:normal;line-height:1.04;fon
 <script>
 // Zero-based slots. Card IDs survive every exchange, including used obstacles.
 function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limitedRange=false}={}) {
-  const version=!v15?'1.4':limitedRange?'1.7':expirePeople?'1.6':'1.5'
-  const expires=version==='1.6'||version==='1.7'
+  const version=!v15?'1.4':limitedRange?'1.8':expirePeople?'1.6':'1.5'
+  const expires=v15&&(expirePeople||limitedRange)
   const levels=v15?[7,8,9]:[7,8]
   const cards = [
     ['獵槍','攻擊','造成 1 點傷害，與喪屍同格時改為 2 點。'],
@@ -436,7 +436,7 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     for(const id of [5,6,11])cards[id].type='陷阱'
     for(const id of [7,9,10])cards[id].type='人類'
   }
-  if(version==='1.7'){
+  if(v15&&limitedRange){
     sites.mutation={...cards[8],name:'突變區',rule:'開局在此或首次移入時永久加速。此後每個喪屍階段走兩步，每步 1 格，逐格結算。'}
     Object.assign(cards[3],{range:1,rule:'同格或相鄰時，將喪屍向左推 1 格，最遠退到第 1 格。'})
     Object.assign(cards[4],{range:2,rule:'同格或前後 2 格內。推退 2 格，最遠退到第 1 格，本回合不前進。退滿 2 格撞上障礙物，另造成 1 點傷害。'})
@@ -597,7 +597,7 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
   }
   // Unversioned saves predate the ram's pause. Reconstruct them with their original rules.
   function replay(record){
-    if(version==='1.7'&&record.version==='1.6')return createDeck(true,{expirePeople:true}).replay(record)
+    if(v15&&limitedRange&&record.version==='1.6')return createDeck(true,{expirePeople:true}).replay(record)
     if(expires&&record.version==='1.5')return createDeck(true).replay(record)
     if(v15&&['1.3','1.4'].includes(record.version??(record.site?version:'1.3'))){
       return createDeck(false).replay(record)
@@ -643,7 +643,7 @@ const GameText = (() => {
     ["趁喪屍抵達前，使用或移走偵察兵與倖存路人。","Use or move the Scout and Survivor before the zombie reaches them.","ゾンビが到達する前に偵察兵と生存者を使うか、移動させましょう。"],
     ["偵察兵與倖存路人若在開局第 1 格，或被喪屍踩到，立即標為已使用。能力不會發動，退回也不會恢復。","The Scout and Survivor are spent if they start on space 1 or the zombie lands on them. Their abilities do not activate. Pushing the zombie back does not restore them.","偵察兵と生存者は開始時にマス1にあるか、ゾンビがそのマスに入ると、効果を発動せず使用済みになります。押し戻しても復活しません。"],
     ["荊棘牆與誘餌在首次移入時觸發，血庫每次移入都觸發。平民在喪屍階段結束時判定。路障和絆腳鋼絲由你主動使用。","Thorn Wall and Decoy trigger on first entry, Blood Bank on every entry. Civilian checks at the end of the zombie phase. Activate Barricade and Tripwire yourself.","いばらの壁とおとりは初回の進入時、血液バンクは進入するたびに発動します。民間人はゾンビフェイズ終了時に判定します。バリケードとワイヤーは自分で使います。"],
-    ["繼續舊版牌局。按「新遊戲」可玩 v1.7。","Resuming an earlier version. Select New game for v1.7.","旧版のゲームを再開しました。「新規ゲーム」でv1.7を遊べます。"],
+    ["繼續 v{0} 牌局。按「新遊戲」可玩 v{1}。","Resuming v{0}. Select New game for v{1}.","v{0}のゲームを再開しました。「新規ゲーム」でv{1}を遊べます。"],
     ["發動距離","Activation range","発動範囲"],
     ["超出發動範圍","Out of range","範囲外"],
     ["路障和絆腳鋼絲限同格或前後 1 格，衝撞車限同格或前後 2 格內。偵察兵換位後依新位置判定。","Barricade and Tripwire work within 1 space of the zombie, Ram Truck within 2. Both directions and the zombie’s own space count. Check range after a Scout swap.","バリケードとワイヤーはゾンビの前後1マス以内、突撃車は前後2マス以内。同じマスも含みます。偵察兵で交換した場合は交換後の位置で判定します。"],
@@ -859,13 +859,14 @@ if(typeof module!=='undefined') module.exports=GameText
 <script>
 // Read earlier keys without overwriting them. Keep experimental sites out.
 const Saves=(()=>{
-  const key='deadShuffle.v1.7'
+  const key='deadShuffle.v1.8'
+  const v17='deadShuffle.v1.7'
   const v16='deadShuffle.v1.6'
   const v15='deadShuffle.v1.5'
   const trial='deadShuffle.trial.v1.5'
   const previous='zombieDeck.playtest.v1.3'
   function load(suffix,fallback){
-    for(const prefix of [key,v16,v15,trial,previous]){
+    for(const prefix of [key,v17,v16,v15,trial,previous]){
       try{
         const value=JSON.parse(localStorage.getItem(prefix+suffix))
         if(value!=null)return value
@@ -881,16 +882,16 @@ const Saves=(()=>{
       try{return read(path)}catch{return null}
     }
     const bank=r=>r&&(!r.site||r.site==='bank')&&Array.isArray(r.moves)
-    const active=get(key+'.active')
+    const active=get(key+'.active')??get(v17+'.active')
     const last=get(v16+'.active')??get(v15+'.active')
-    const saved=get(key+'.records')??get(v16+'.records')??get(v15+'.records')
+    const saved=get(key+'.records')??get(v17+'.records')??get(v16+'.records')??get(v15+'.records')
     const previousGames=[get(trial+'.sites.active')??get(trial+'.active'),get(previous+'.active')]
     const prior=bank(last)?(!last.result&&last.moves.length?last:null):
       previousGames.filter(r=>bank(r)&&!r.result&&r.moves.length).sort((a,b)=>b.date-a.date)[0]
     const records=Array.isArray(saved)?saved:
       [get(trial+'.sites.records')??get(trial+'.records'),get(previous+'.records')]
         .filter(Array.isArray).flat().filter(bank).sort((a,b)=>b.ended-a.ended).slice(0,100)
-    const current=bank(active)||(active?.version==='1.7'&&active.site==='mutation'&&Array.isArray(active.moves))
+    const current=bank(active)||(['1.7','1.8'].includes(active?.version)&&active.site==='mutation'&&Array.isArray(active.moves))
     return {active:current?active:prior,records}
   }
   return {key,load,games}
@@ -1048,7 +1049,7 @@ function canPick(i){
   if(!Deck.rescueLeft(before,i)&&!movable(before,i))return false
   return pair.length!==1||pair[0]===i||(pair[0]<s.z)!==(i<s.z)
 }
-const level=(hp,v=version)=>v===version||v==='1.6'||v==='1.5'
+const level=(hp,v=version)=>v===version||v==='1.7'||v==='1.6'||v==='1.5'
   ?(hp===7?tr('簡單'):hp===8?tr('普通'):tr('困難'))
   :(hp===7?tr('普通'):tr('困難'))
 const summary=t=>t.events.map(e=>GameText.eventText(e,tr)).join('  ·  ')
@@ -1057,8 +1058,10 @@ function snapshot(){
 }
 function init(board,cap=8,resume=null,site=resume?.site??'bank'){
   const v=resume?(resume.version??'1.3'):version
-  ruleset=v===version?Deck:v==='1.6'?v16Deck:v==='1.5'?previousDeck:legacy
-  game={...(ruleset.v15?{site,survivor:true}:{}),code:encode(board),cap,date:Date.now(),version:v}
+  ruleset=(v===version||v==='1.7')?Deck:v==='1.6'?v16Deck:v==='1.5'?previousDeck:legacy
+  // Only new or untouched deals count towards the new release's statistics.
+  const dealVersion=v==='1.7'&&!resume.moves.length?version:v
+  game={...(ruleset.v15?{site,survivor:true}:{}),code:encode(board),cap,date:Date.now(),version:dealVersion}
   s=base=ruleset.start(board,cap,site);turns=[];undoCount=0
   if(resume){
     game.date=resume.date;undoCount=resume.undos||0
@@ -1101,7 +1104,7 @@ function render(){
   const now=current()
   position(s.z);hpUI(s)
   $('turn').textContent=pad(s.turn)
-  document.querySelector('.ver').textContent='v'+game.version
+  document.querySelector('.ver').textContent='v'+version
   $('difficulty').textContent=level(s.cap,game.version)
   $('difficulty').className=s.cap===ruleset.levels.at(-1)?'hard':''
   $('pause').hidden=!s.skip||s.fast||s.result
@@ -1448,7 +1451,7 @@ try{
  if(prior) init(decode(prior.code),prior.cap,prior)
  else init(Deck.shuffle())
 }catch{init(Deck.shuffle())}
-if(ruleset!==Deck)toast(tr('繼續舊版牌局。按「新遊戲」可玩 v1.7。'))
+if(game.version!==version)toast(tr('繼續 v{0} 牌局。按「新遊戲」可玩 v{1}。',game.version,version))
 
 </script>
 </body>
