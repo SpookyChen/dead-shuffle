@@ -170,7 +170,8 @@ dialog::backdrop{background:#060710c9;backdrop-filter:blur(5px)}
 input,textarea{width:100%;background:#11121a;border:1px solid #454653;border-radius:5px;padding:10px 12px;margin:5px 0 8px}
 input[type=text]{font:17px var(--mono);letter-spacing:.08em;text-transform:uppercase}
 #content label{cursor:pointer;display:block;margin:12px 0 5px}
-.choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.choose{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .choose label{padding:10px 6px;text-align:center;border:1px solid #565660;border-radius:6px}
 .choose label span{display:block;font:700 16px var(--mono);margin:4px 0 1px}
 .choose label:has(input:checked){border-color:var(--lime);background:#bfef5f0c;color:var(--lime)}
@@ -410,7 +411,7 @@ html:lang(en) .card:has(.mutation) .name{white-space:normal;line-height:1.04;fon
 function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limitedRange=false,technician=false,expireTechnician=true,directionalRam=false}={}) {
   const version=!v15?'1.4':technician?'1.9':limitedRange?'1.8':expirePeople?'1.6':'1.5'
   const expires=v15&&(expirePeople||limitedRange)
-  const levels=v15?[7,8,9]:[7,8]
+  const levels=technician&&directionalRam?[7,8,9,10]:v15?[7,8,9]:[7,8]
   const cards = [
     ['獵槍','攻擊','造成 1 點傷害，與喪屍同格時改為 2 點。'],
     ['手榴彈','攻擊','同格造成 2 點傷害，相鄰造成 1 點。距離 2 格以上無法使用。'],
@@ -448,7 +449,7 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     cards.push({id:12,name:'技師',type:'人類',active:true,expires:expireTechnician,
       rule:'將一張已使用的攻擊、位移或陷阱牌恢復為未使用。不限位置，恢復時不發動該牌。'})
     cards[4].rule=directionalRam
-      ?'距離 0～2 格。車在喪屍左方就向右推，在右方或同格就向左推。最多推 2 格，不出牌列。每撞上一張障礙物造成 1 傷，本回合停止前進。'
+      ?'距離 0～2 格。車在喪屍左方就向右推，在右方或同格就向左推。最多推 2 格，不出牌列。每撞上一張障礙物造成 1 傷。撞擊與落點效果結算後，跳過本回合所有正常前進。加速時兩步都跳過。'
       :'同格或前後 2 格內。推退 2 格，最遠退到第 1 格，本回合不前進。每退入一張障礙物，造成 1 點傷害。'
   }
   // These two sites are available only to historical simulations.
@@ -665,7 +666,7 @@ if(typeof module!=='undefined') module.exports={...Deck,createDeck}
 const GameText = (() => {
   const languages=['zh-Hant','en','ja']
   const rows=[
-    ["距離 0～2 格。車在喪屍左方就向右推，在右方或同格就向左推。最多推 2 格，不出牌列。每撞上一張障礙物造成 1 傷，本回合停止前進。","Range 0–2. Truck on the left pushes right. On the right or the same space, push left. Push up to 2 spaces within the row. Deal 1 damage per Obstacle entered. The zombie stops for this turn.","距離0～2マス。車がゾンビの左なら右へ、右か同じマスなら左へ押します。列の端まで最大2マス。通過・着地した障害物1枚につき1ダメージ。このターンの前進を止めます。"],
+    ["距離 0～2 格。車在喪屍左方就向右推，在右方或同格就向左推。最多推 2 格，不出牌列。每撞上一張障礙物造成 1 傷。撞擊與落點效果結算後，跳過本回合所有正常前進。加速時兩步都跳過。","Range 0–2. Truck on the left pushes right. On the right or the same space, push left. Push up to 2 spaces within the row. Deal 1 damage per Obstacle entered. Resolve landing effects, then skip all regular advances this turn, including both steps when sped up.","距離0～2マス。車がゾンビの左なら右へ、右か同じマスなら左へ押します。列の端まで最大2マス。通過・着地した障害物1枚につき1ダメージ。着地効果を処理し、このターンの通常の前進をすべて飛ばします。加速中も2歩とも停止します。"],
     ["衝撞車每撞上一張障礙物造成 1 傷。路障、絆腳鋼絲與荊棘牆用過也算。起點不計，移入效果仍只在落點結算。","The Ram Truck deals 1 damage per Obstacle entered, including spent Barricades, Tripwires and Thorn Walls. Exclude the starting space. Entry effects resolve only on landing.","突撃車は通過・着地した障害物1枚につき1ダメージ。使用済みのバリケード・ワイヤー・いばらの壁も含みます。出発マスは除外し、進入効果は着地点だけで処理します。"],
     ["向右推到第 {0} 格","Push right to space {0}","右へ押してマス{0}へ"],
     ["繼續原本的 v1.9 牌局。新遊戲會套用衝撞方向規則。","Resuming an earlier v1.9 game. New games use directional ramming.","従来のv1.9の対局を続けます。新規ゲームでは突撃方向のルールを適用します。"],
@@ -728,6 +729,8 @@ const GameText = (() => {
     ["確認兩次交換","Confirm both swaps","両方の交換を確定"],
     ["偵察兵換位後可接著使用倖存路人。兩張牌各用一次，第二次換位後直接進入喪屍階段。","You can use the Survivor after the Scout swaps two cards. Both cards are spent. The zombie phase starts after the second swap.","偵察兵で交換した後、生存者を使えます。両方とも使用済みになり、2回目の交換後すぐにゾンビフェイズに移ります。"],
     ["試試偵察兵接倖存路人，在同一回合交換兩次。","Use the Scout, then the Survivor to swap twice in one turn.","偵察兵の後に生存者を使うと、1ターンで2回交換できます。"],
+    ["入門","Beginner","入門"],
+    ["標準","Standard","標準"],
     ["簡單","Easy","かんたん"],
     ["陡坡","Steep Slope","急な坂道"],
     ["地下道","Tunnel","地下道"],
@@ -1116,9 +1119,12 @@ function canPick(i){
   if(!Deck.rescueLeft(before,i)&&!movable(before,i))return false
   return pair.length!==1||pair[0]===i||(pair[0]<s.z)!==(i<s.z)
 }
-const level=(hp,v=version)=>v===version||v==='1.8'||v==='1.7'||v==='1.6'||v==='1.5'
-  ?(hp===7?tr('簡單'):hp===8?tr('普通'):tr('困難'))
-  :(hp===7?tr('普通'):tr('困難'))
+const difficultyLabels={7:'入門',8:'簡單',9:'標準',10:'困難'}
+function level(hp,v=version){
+  if(v===version)return tr(difficultyLabels[hp])
+  if(['1.5','1.6','1.7','1.8'].includes(v))return tr(hp===7?'簡單':hp===8?'普通':'困難')
+  return tr(hp===7?'普通':'困難')
+}
 const summary=t=>t.events.map(e=>GameText.eventText(e,tr)).join('  ·  ')
 function snapshot(){
   return {...game,undos:undoCount,moves:turns.map(t=>t.move),result:s.result,hp:s.hp}
