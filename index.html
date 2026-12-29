@@ -449,15 +449,22 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     cards.push({id:12,name:'技師',type:'人類',active:true,expires:expireTechnician,
       rule:'將一張已使用的攻擊、位移或陷阱牌恢復為未使用。不限位置，恢復時不發動該牌。'})
     cards[4].rule=directionalRam
-      ?'距離 0～2 格。車在喪屍左方就向右推，在右方或同格就向左推。最多推 2 格，不出牌列。每撞上一張障礙物造成 1 傷。撞擊與落點效果結算後，跳過本回合所有正常前進。加速時兩步都跳過。'
+      ?'距離 0～2 格。車在喪屍左方就向右推，在右方或同格就向左推。最多推 2 格，不出牌列。途經格與落點每張障礙物各算 1 傷。先扣除總傷害，喪屍存活才結算落點的移入效果。本回合停止正常前進，加速時兩步都跳過。'
       :'同格或前後 2 格內。推退 2 格，最遠退到第 1 格，本回合不前進。每退入一張障礙物，造成 1 點傷害。'
+  }
+  if(technician&&directionalRam){
+    cards[5].rule='喪屍移入未使用的此牌時，造成 1 傷，暫停下一步，並標為已使用。'
+    cards[6].rule='同格或相鄰可用。暫停喪屍下一步，暫停不疊加。'
+    cards[7].rule='交換喪屍右方任兩張牌，含已用牌，地點卡除外。可再使用任一張符合條件的主動牌。'
+    cards[10].rule='喪屍在未使用的平民格結束一步時，回復 1 HP（上限為起始 HP）並標為已使用。原地暫停與滿血也照樣判定。'
+    cards[11].rule='喪屍移入未使用的此牌時，暫停下一步，並標為已使用。'
   }
   // These two sites are available only to historical simulations.
   if(v15&&experimentalSites){
     sites.slope={...cards[8],name:'陡坡',rule:'向右移入時，喪屍立即再前進 1 格。向左推入不觸發。'}
     sites.tunnel={...cards[8],name:'地下道',rule:'喪屍在地下道內時，不能使用攻擊牌。'}
   }
-  const mutationCivilian={...cards[10],rule:'每一步結束時檢查。首次停在此格回復 1 HP，滿血時也會消耗。'}
+  const mutationCivilian=directionalRam?cards[10]:{...cards[10],rule:'每一步結束時檢查。首次停在此格回復 1 HP，滿血時也會消耗。'}
   function cardAt(s,id){
     if(id===8)return sites[s.site??'bank']
     if(id===10&&s.site==='mutation')return mutationCivilian
@@ -666,7 +673,13 @@ if(typeof module!=='undefined') module.exports={...Deck,createDeck}
 const GameText = (() => {
   const languages=['zh-Hant','en','ja']
   const rows=[
-    ["距離 0～2 格。車在喪屍左方就向右推，在右方或同格就向左推。最多推 2 格，不出牌列。每撞上一張障礙物造成 1 傷。撞擊與落點效果結算後，跳過本回合所有正常前進。加速時兩步都跳過。","Range 0–2. Truck on the left pushes right. On the right or the same space, push left. Push up to 2 spaces within the row. Deal 1 damage per Obstacle entered. Resolve landing effects, then skip all regular advances this turn, including both steps when sped up.","距離0～2マス。車がゾンビの左なら右へ、右か同じマスなら左へ押します。列の端まで最大2マス。通過・着地した障害物1枚につき1ダメージ。着地効果を処理し、このターンの通常の前進をすべて飛ばします。加速中も2歩とも停止します。"],
+    ["距離 0～2 格。車在喪屍左方就向右推，在右方或同格就向左推。最多推 2 格，不出牌列。途經格與落點每張障礙物各算 1 傷。先扣除總傷害，喪屍存活才結算落點的移入效果。本回合停止正常前進，加速時兩步都跳過。","Range 0–2. Push right if the truck is on the zombie’s left. Otherwise push left. Push up to 2 spaces within the row. Count 1 damage per obstacle entered, including at the destination. Deal the total damage first. If the zombie survives, resolve entry effects only at the destination. Skip all regular advances this turn, including both steps while sped up.","距離0～2マス。車がゾンビの左なら右へ、右か同じマスなら左へ押します。列の端まで最大2マス。通過・着地した障害物1枚につき1ダメージ。先に合計ダメージを与え、ゾンビが生き残れば着地マスの進入効果だけを処理します。このターンは前進せず、加速中も2歩とも停止します。"],
+    ["喪屍移入未使用的此牌時，造成 1 傷，暫停下一步，並標為已使用。","When the zombie enters while this card is unused, deal 1 damage, stop its next step and mark this card spent.","未使用時にゾンビが入ると、1ダメージを与え、次の1歩を止めて使用済みにします。"],
+    ["同格或相鄰可用。暫停喪屍下一步，暫停不疊加。","Range 0–1. Stop the zombie’s next step. Pauses do not stack.","同じマスか隣で使用できます。ゾンビの次の1歩を止めます。停止効果は重複しません。"],
+    ["交換喪屍右方任兩張牌，含已用牌，地點卡除外。可再使用任一張符合條件的主動牌。","Swap two cards right of the zombie, including spent cards. Exclude Site cards. You may then use any eligible active card.","ゾンビの右にある2枚を交換します。使用済みのカードも選べますが、地点カードは除きます。続けて、使用可能なアクティブカードを1枚使えます。"],
+    ["喪屍在未使用的平民格結束一步時，回復 1 HP（上限為起始 HP）並標為已使用。原地暫停與滿血也照樣判定。","When a zombie step ends on an unused Civilian, including during a pause, heal 1 HP up to starting HP. Mark the Civilian spent even at full HP.","未使用の民間人のマスで1歩の処理を終えると、初期HPを上限に1 HP回復し、民間人を使用済みにします。その場で停止した場合やHPが満タンの場合も判定します。"],
+    ["喪屍移入未使用的此牌時，暫停下一步，並標為已使用。","When the zombie enters while this card is unused, stop its next step and mark this card spent.","未使用時にゾンビが入ると、次の1歩を止めて使用済みにします。"],
+    ["喪屍移入未使用的荊棘牆或誘餌時觸發，修復後可再觸發。平民在喪屍每一步結束時判定。路障和絆腳鋼絲由你主動使用。","Thorn Wall and Decoy trigger when the zombie enters while the card is unused. Repair allows them to trigger again. Check Civilian after each zombie step. Activate Barricade and Tripwire yourself.","いばらの壁とおとりは、未使用のカードにゾンビが入ると発動し、修理後は再発動できます。民間人はゾンビの1歩ごとに判定します。バリケードとワイヤーは自分で使います。"],
     ["衝撞車每撞上一張障礙物造成 1 傷。路障、絆腳鋼絲與荊棘牆用過也算。起點不計，移入效果仍只在落點結算。","The Ram Truck deals 1 damage per Obstacle entered, including spent Barricades, Tripwires and Thorn Walls. Exclude the starting space. Entry effects resolve only on landing.","突撃車は通過・着地した障害物1枚につき1ダメージ。使用済みのバリケード・ワイヤー・いばらの壁も含みます。出発マスは除外し、進入効果は着地点だけで処理します。"],
     ["向右推到第 {0} 格","Push right to space {0}","右へ押してマス{0}へ"],
     ["繼續原本的 v1.9 牌局。新遊戲會套用衝撞方向規則。","Resuming an earlier v1.9 game. New games use directional ramming.","従来のv1.9の対局を続けます。新規ゲームでは突撃方向のルールを適用します。"],
@@ -680,10 +693,10 @@ const GameText = (() => {
     ["選擇修復目標","Choose a card to repair","修理するカードを選ぶ"],
     ["沒有可修復的已用牌","No spent card can be repaired","修理できる使用済みカードがありません"],
     ["請選擇一張可修復的已用牌","Select an eligible spent card","修理できる使用済みカードを選んでください"],
-    ["選擇一張已使用的攻擊、位移或陷阱牌。","Select one spent Attack, Displacement or Trap card.","使用済みの攻撃・移動・罠カードを1枚選びます。"],
+    ["選擇一張已使用的攻擊、位移或陷阱牌。","Select one spent Attack, Move or Trap card.","使用済みの攻撃・移動・罠カードを1枚選びます。"],
     ["將{0}恢復為未使用。","Restore {0} to unused.","{0}を未使用に戻します。"],
     ["{0}修復了{1}","{0} restored {1}","{0}が{1}を修理"],
-    ["將一張已使用的攻擊、位移或陷阱牌恢復為未使用。不限位置，恢復時不發動該牌。","Restore one spent Attack, Displacement or Trap card anywhere in the row. Repairing it does not activate it.","場所を問わず、使用済みの攻撃・移動・罠カードを1枚、未使用に戻します。修理時はその効果を発動しません。"],
+    ["將一張已使用的攻擊、位移或陷阱牌恢復為未使用。不限位置，恢復時不發動該牌。","Restore one spent Attack, Move or Trap card anywhere in the row. Repairing it does not activate it.","場所を問わず、使用済みの攻撃・移動・罠カードを1枚、未使用に戻します。修理時はその効果を発動しません。"],
     ["同格或前後 2 格內。推退 2 格，最遠退到第 1 格，本回合不前進。每退入一張障礙物，造成 1 點傷害。","Range 0–2. Push back up to 2 spaces, stopping at space 1. No advance this turn. Deal 1 damage per Obstacle entered during the push.","同じマスか前後2マス以内。マス1を限度に2マス押し戻し、このターンの前進を止めます。通過・着地した障害物1枚につき1ダメージ。"],
     ["衝撞車每退入一張障礙物造成 1 傷。路障、絆腳鋼絲與荊棘牆用過也算。起點不計，移入效果仍只在落點結算。","The Ram Truck deals 1 damage per Obstacle entered, including spent Barricades, Tripwires and Thorn Walls. Exclude the starting space. Entry effects resolve only on landing.","突撃車は通過・着地した障害物1枚につき1ダメージ。使用済みのバリケード・ワイヤー・いばらの壁も含みます。出発マスは除外し、進入効果は着地点だけで処理します。"],
     ["從含技師的 12 張一般牌隨機抽 11 張，加入所選地點後洗牌。","Draw 11 of the 12 regular cards (Technician included in the pool), add the chosen Site and shuffle.","技師を含む通常カード12枚から11枚を無作為に引き、選んだ地点カードを加えてシャッフルします。"],
@@ -1422,12 +1435,13 @@ function rules(){
     ruleset.cards[7].expires?para(ruleset.cards[12]?.expires?
       '偵察兵、倖存路人與技師若開局在第 1 格，或喪屍走入或被推入該格，立即標為已使用。':
       '偵察兵與倖存路人若在開局第 1 格，或被喪屍踩到，立即標為已使用。能力不會發動，退回也不會恢復。','人物失效'):'',
-    mutation?para(Deck.sites.mutation.rule,'突變區'):para('荊棘牆與誘餌在首次移入時觸發，血庫每次移入都觸發。平民在喪屍階段結束時判定。路障和絆腳鋼絲由你主動使用。','自動觸發'),
+    ruleset.directionalRam?para('喪屍移入未使用的荊棘牆或誘餌時觸發，修復後可再觸發。平民在喪屍每一步結束時判定。路障和絆腳鋼絲由你主動使用。','自動觸發'):'',
+    mutation?para(ruleset.sites.mutation.rule,'突變區'):ruleset.directionalRam?'':para('荊棘牆與誘餌在首次移入時觸發，血庫每次移入都觸發。平民在喪屍階段結束時判定。路障和絆腳鋼絲由你主動使用。','自動觸發'),
     mutation?para('正常走入後從下回合加速。被推入則從本回合的喪屍階段加速。推移只在落點結算移入效果。'):para('喪屍通常向右走 1 格。路障推回後仍會前進，除非移動被暫停。推移只在落點結算移入效果。開局放置不算移入。'),
     ruleset.directionalRam?para(ruleset.cards[4].rule,'衝撞車'):
       para('喪屍後退 2 格，最遠退到第 1 格。即使無法後退，牠本回合也不前進。撞上荊棘牆或誘餌時，暫停不累加。下回合恢復正常移動。','衝撞車'),
     mutation?para('第一步踩到未使用的荊棘牆或誘餌會取消第二步。絆腳鋼絲取消一步，路障只推退 1 格。'):para('每次移入立即回復 1 HP。','喪屍血庫'),
-    mutation?para(ruleset.cardAt(s,10).rule,'平民'):para('只在首次停在該格結束喪屍階段時回復 1 HP。回血不超過起始 HP。','平民'),
+    (mutation||ruleset.directionalRam)?para(ruleset.cardAt(s,10).rule,'平民'):para('只在首次停在該格結束喪屍階段時回復 1 HP。回血不超過起始 HP。','平民'),
     ruleset.version===version?para('衝撞車每撞上一張障礙物造成 1 傷。路障、絆腳鋼絲與荊棘牆用過也算。起點不計，移入效果仍只在落點結算。','障礙物'):
       para('退滿 2 格撞上路障、絆腳鋼絲或荊棘牆時，額外造成 1 點傷害。已使用的障礙物仍然有效。','障礙物'),
     heading('真人試玩'),
