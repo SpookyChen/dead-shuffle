@@ -408,7 +408,7 @@ html:lang(en) .card:has(.mutation) .name{white-space:normal;line-height:1.04;fon
 <div id="toast" role="status" hidden></div>
 <script>
 // Zero-based slots. Card IDs survive every exchange, including used obstacles.
-function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limitedRange=false,technician=false,expireTechnician=true,directionalRam=false}={}) {
+function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limitedRange=false,technician=false,expireTechnician=true,directionalRam=false,survivorAnyLeft=false}={}) {
   const version=!v15?'1.4':technician?'1.9':limitedRange?'1.8':expirePeople?'1.6':'1.5'
   const expires=v15&&(expirePeople||limitedRange)
   const levels=technician&&directionalRam?[7,8,9,10]:v15?[7,8,9]:[7,8]
@@ -433,7 +433,9 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
   const sites={bank:cards[8]}
   if(v15){
     cards[0].rule='同格造成 3 點傷害，相鄰 2 點，相距 2 格時 1 點。最遠射程 2 格。'
-    Object.assign(cards[9],{active:true,type:'控制',rule:'引導撤離。交換喪屍左方一張未使用的牌與右方任一張牌。右方可選本牌或已用牌，兩側都不能選地點卡。'})
+    Object.assign(cards[9],{active:true,type:'控制',rule:survivorAnyLeft
+      ?'引導撤離。交換喪屍左右各一張牌，已用牌與本牌皆可選，地點卡除外。已用狀態隨牌移動。'
+      :'引導撤離。交換喪屍左方一張未使用的牌與右方任一張牌。右方可選本牌或已用牌，兩側都不能選地點卡。'})
   }
   if(expires){
     for(const id of [5,6,11])cards[id].type='陷阱'
@@ -502,7 +504,8 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
   }
   const movable=(s,i)=>Number.isInteger(i)&&i>s.z&&i<12&&s.board[i]!==8
   const canSwap=s=>s.board.filter((_,i)=>movable(s,i)).length>=2
-  const rescueLeft=(s,i)=>v15&&Number.isInteger(i)&&i>=0&&i<s.z&&s.board[i]!==8&&!s.used.includes(s.board[i])
+  const rescueLeft=(s,i)=>v15&&Number.isInteger(i)&&i>=0&&i<s.z&&s.board[i]!==8&&(survivorAnyLeft||!s.used.includes(s.board[i]))
+  const rescuePrompt=survivorAnyLeft?'請選喪屍左右各一張牌，可選已用牌，地點卡除外':'請選喪屍左方一張未用牌和右方任一張牌，地點卡除外'
   function exchange(s,[i,j],ability){
     const board=s.board.slice()
     ;[board[i],board[j]]=[board[j],board[i]]
@@ -516,7 +519,7 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
   function rescueSwap(s,pair){
     // Check the left card before spending the Survivor, but after any Scout swap.
     if(!v15||!s.board.includes(9)||s.used.includes(9)||!Array.isArray(pair)||pair.length!==2||
-       !pair.some(i=>rescueLeft(s,i))||!pair.some(i=>movable(s,i)))throw Error('請選喪屍左方一張未用牌和右方任一張牌，地點卡除外')
+       !pair.some(i=>rescueLeft(s,i))||!pair.some(i=>movable(s,i)))throw Error(rescuePrompt)
     return exchange(s,pair,9)
   }
   const canRepair=(s,id)=>technician&&s.board.includes(id)&&s.used.includes(id)&&
@@ -537,7 +540,7 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     else if(id===1&&d>1) reason='須同格或相鄰'
     else if(id===2&&d<3) reason='至少相距 3 格'
     else if(id===7&&!canSwap(s)) reason='可交換的牌不足'
-    else if(id===9&&!s.board.some((_,i)=>rescueLeft(s,i))) reason='左方沒有可交換的未用牌'
+    else if(id===9&&!s.board.some((_,i)=>rescueLeft(s,i))) reason=survivorAnyLeft?'左方沒有可交換的牌':'左方沒有可交換的未用牌'
     else if(id===9&&!s.board.some((_,i)=>movable(s,i))) reason='右方沒有可交換的牌'
     else if(id===12&&!s.used.some(target=>canRepair(s,target))) reason='沒有可修復的已用牌'
     else if(id<=2) damage=id===2?(d>=6?2:1):(d===0?2:1)
@@ -642,8 +645,9 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     if(technician&&record.version==='1.9'){
       const oldExpiry=record.technicianExpires===true
       const oldDirection=record.directionalRam===true
-      if(oldExpiry!==expireTechnician||oldDirection!==directionalRam){
-        return createDeck(true,{limitedRange:true,technician:true,expireTechnician:oldExpiry,directionalRam:oldDirection}).replay(record)
+      const oldSurvivor=record.survivorAnyLeft===true
+      if(oldExpiry!==expireTechnician||oldDirection!==directionalRam||oldSurvivor!==survivorAnyLeft){
+        return createDeck(true,{limitedRange:true,technician:true,expireTechnician:oldExpiry,directionalRam:oldDirection,survivorAnyLeft:oldSurvivor}).replay(record)
       }
     }
     if(technician&&['1.7','1.8'].includes(record.version))return createDeck(true,{limitedRange:true}).replay(record)
@@ -661,9 +665,9 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     })
     return {base,state,turns}
   }
-  return {v15,version,levels,sites,cardAt,cards,encode,decode,shuffle,start,movable,canSwap,swap,rescueLeft,rescueSwap,canRepair,ramTarget,directionalRam,effect,play,replay}
+  return {v15,version,levels,sites,cardAt,cards,encode,decode,shuffle,start,movable,canSwap,swap,rescueLeft,rescueSwap,rescuePrompt,canRepair,ramTarget,directionalRam,survivorAnyLeft,effect,play,replay}
 }
-const Deck=createDeck(true,{limitedRange:true,technician:true,directionalRam:true})
+const Deck=createDeck(true,{limitedRange:true,technician:true,directionalRam:true,survivorAnyLeft:true})
 if(typeof module!=='undefined') module.exports={...Deck,createDeck}
 
 </script>
@@ -682,7 +686,7 @@ const GameText = (() => {
     ["喪屍移入未使用的荊棘牆或誘餌時觸發，修復後可再觸發。平民在喪屍每一步結束時判定。路障和絆腳鋼絲由你主動使用。","Thorn Wall and Decoy trigger when the zombie enters while the card is unused. Repair allows them to trigger again. Check Civilian after each zombie step. Activate Barricade and Tripwire yourself.","いばらの壁とおとりは、未使用のカードにゾンビが入ると発動し、修理後は再発動できます。民間人はゾンビの1歩ごとに判定します。バリケードとワイヤーは自分で使います。"],
     ["衝撞車每撞上一張障礙物造成 1 傷。路障、絆腳鋼絲與荊棘牆用過也算。起點不計，移入效果仍只在落點結算。","The Ram Truck deals 1 damage per Obstacle entered, including spent Barricades, Tripwires and Thorn Walls. Exclude the starting space. Entry effects resolve only on landing.","突撃車は通過・着地した障害物1枚につき1ダメージ。使用済みのバリケード・ワイヤー・いばらの壁も含みます。出発マスは除外し、進入効果は着地点だけで処理します。"],
     ["向右推到第 {0} 格","Push right to space {0}","右へ押してマス{0}へ"],
-    ["繼續原本的 v1.9 牌局。新遊戲會套用衝撞方向規則。","Resuming an earlier v1.9 game. New games use directional ramming.","従来のv1.9の対局を続けます。新規ゲームでは突撃方向のルールを適用します。"],
+    ["繼續原本的 v1.9 牌局。新遊戲會套用新版換位規則。","Resuming an earlier v1.9 game. New games use the updated swap rule.","従来のv1.9の対局を続けます。新規ゲームでは更新後の交換ルールが適用されます。"],
     ["趁喪屍抵達前，使用或移走偵察兵、倖存路人與技師。","Use or move the Scout, Survivor and Technician before the zombie reaches them.","ゾンビが到達する前に、偵察兵・生存者・整備士を使うか移動させましょう。"],
     ["偵察兵、倖存路人與技師若開局在第 1 格，或喪屍走入或被推入該格，立即標為已使用。","The Scout, Survivor and Technician become spent if they start on space 1 or the zombie lands on them, including when pushed onto their space.","偵察兵・生存者・整備士は、開始時にマス1にあるか、ゾンビがそのマスに進入すると使用済みになります。押されて入った場合も同じです。"],
     ["保留最近 100 局已完成的遊戲。勝率只計採用目前規則的牌局，包含復原與重玩。","Keeps the 100 most recent finished games. Win rates count games under the current rules, including undos and replays.","完了した直近100局を保存します。勝率には現在のルールで遊んだ対局を集計し、やり直しや再挑戦も含めます。"],
@@ -734,11 +738,15 @@ const GameText = (() => {
     ["同格或相鄰時，喪屍跳過下一次移動。暫停效果不疊加。","On the same or an adjacent space, stop the zombie’s next advance. Stops do not stack.","同じマスか隣なら、次の前進を止めます。停止効果は重複しません。"],
     ["引導撤離","Guide to safety","避難誘導"],
     ["引導撤離。交換喪屍左方一張未使用的牌與右方任一張牌。右方可選本牌或已用牌，兩側都不能選地點卡。","Guide to safety. Swap an unused card left of the zombie with any card on its right, even this one or a spent card. Exclude Site cards.","避難誘導。ゾンビの左側の未使用カード1枚と右側のカード1枚を交換します。右側はこのカードや使用済みカードも選べます。地点カードは交換できません。"],
+    ["引導撤離。交換喪屍左右各一張牌，已用牌與本牌皆可選，地點卡除外。已用狀態隨牌移動。","Guide to safety. Swap one card on each side of the zombie. Spent cards and this card are eligible. Exclude Site cards. Spent status stays with each card.","避難誘導。ゾンビの左右から1枚ずつ選んで交換します。使用済みのカードやこのカードも選べます。地点カードは除きます。使用済みの状態はカードと一緒に移ります。"],
+    ["請選喪屍左右各一張牌，可選已用牌，地點卡除外","Choose one card on each side of the zombie. Spent cards are eligible. Exclude Site cards.","ゾンビの左右から1枚ずつ選んでください。使用済みのカードも選べます。地点カードは除きます。"],
     ["請選喪屍左方一張未用牌和右方任一張牌，地點卡除外","Choose an unused card on the zombie’s left and any card on its right, excluding Site cards.","ゾンビの左側の未使用カード1枚と右側のカード1枚を選んでください。地点カードは除きます。"],
+    ["左方沒有可交換的牌","No eligible card on the left","左側に交換できるカードがありません"],
     ["左方沒有可交換的未用牌","No eligible unused card on the left","左側に交換できる未使用カードがありません"],
     ["右方沒有可交換的牌","No eligible card on the right","右側に交換できるカードがありません"],
     ["再選右方一張牌，可選已用牌。","Now pick a card on the right. Used cards are allowed.","次は右側のカードを選択。使用済みでも構いません。"],
     ["再選左方一張未使用的牌。","Now pick an unused card on the left.","次は左側の未使用カードを選択。"],
+    ["再選左方一張牌，可選已用牌。","Now pick a card on the left. Spent cards are eligible.","次は左側から1枚選びます。使用済みのカードも選べます。"],
     ["確認兩次交換","Confirm both swaps","両方の交換を確定"],
     ["偵察兵換位後可接著使用倖存路人。兩張牌各用一次，第二次換位後直接進入喪屍階段。","You can use the Survivor after the Scout swaps two cards. Both cards are spent. The zombie phase starts after the second swap.","偵察兵で交換した後、生存者を使えます。両方とも使用済みになり、2回目の交換後すぐにゾンビフェイズに移ります。"],
     ["試試偵察兵接倖存路人，在同一回合交換兩次。","Use the Scout, then the Survivor to swap twice in one turn.","偵察兵の後に生存者を使うと、1ターンで2回交換できます。"],
@@ -1041,6 +1049,7 @@ logo()
 const {levels,version,encode,decode,swap,movable,canSwap,replay}=Deck
 const legacy=createDeck(false)
 const previousDeck=createDeck(true)
+const directionalV19=createDeck(true,{limitedRange:true,technician:true,directionalRam:true})
 const fixedRamV19=createDeck(true,{limitedRange:true,technician:true})
 const earlierV19=createDeck(true,{limitedRange:true,technician:true,expireTechnician:false})
 const v18Deck=createDeck(true,{limitedRange:true})
@@ -1118,7 +1127,7 @@ function current(){
   if(mode==='repair')return beforeRescue()
   if(mode==='rescue'){
     const before=beforeRescue()
-    return pair.length===2?Deck.rescueSwap(before,pair):before
+    return pair.length===2?ruleset.rescueSwap(before,pair):before
   }
   return pair.length===2?swap(s,pair,mode==='follow'):s
 }
@@ -1129,7 +1138,7 @@ function canPick(i){
   }
   if(mode!=='rescue')return movable(s,i)
   const before=beforeRescue()
-  if(!Deck.rescueLeft(before,i)&&!movable(before,i))return false
+  if(!ruleset.rescueLeft(before,i)&&!movable(before,i))return false
   return pair.length!==1||pair[0]===i||(pair[0]<s.z)!==(i<s.z)
 }
 const difficultyLabels={7:'入門',8:'簡單',9:'標準',10:'困難'}
@@ -1145,12 +1154,15 @@ function snapshot(){
 function init(board,cap=8,resume=null,site=resume?.site??'bank'){
   const v=resume?(resume.version??'1.3'):version
   if(v===version){
-    ruleset=!resume||resume.directionalRam===true?Deck:resume.technicianExpires===true?fixedRamV19:earlierV19
+    if(!resume||resume.survivorAnyLeft===true)ruleset=Deck
+    else if(resume.directionalRam===true)ruleset=directionalV19
+    else ruleset=resume.technicianExpires===true?fixedRamV19:earlierV19
   }else{
     ruleset=['1.7','1.8'].includes(v)?v18Deck:v==='1.6'?v16Deck:v==='1.5'?previousDeck:legacy
   }
   game={...(ruleset.v15?{site,survivor:true}:{}),...(ruleset.cards[12]?.expires?{technicianExpires:true}:{}),
-    ...(ruleset.directionalRam?{directionalRam:true}:{}),code:encode(board),cap,date:Date.now(),version:v}
+    ...(ruleset.directionalRam?{directionalRam:true}:{}),...(ruleset.survivorAnyLeft?{survivorAnyLeft:true}:{}),
+    code:encode(board),cap,date:Date.now(),version:v}
   s=base=ruleset.start(board,cap,site);turns=[];undoCount=0
   if(resume){
     game.date=resume.date;undoCount=resume.undos||0
@@ -1231,8 +1243,9 @@ function context(){
   }else if(mode==='rescue'){
     mark=art(9)
     title=tr('引導撤離')+'　'+pair.length+' / 2'
-    hint=tr('請選喪屍左方一張未用牌和右方任一張牌，地點卡除外')
-    if(pair.length===1)hint=pair[0]<s.z?tr('再選右方一張牌，可選已用牌。'):tr('再選左方一張未使用的牌。')
+    hint=tr(ruleset.rescuePrompt)
+    if(pair.length===1)hint=pair[0]<s.z?tr('再選右方一張牌，可選已用牌。'):
+      tr(ruleset.survivorAnyLeft?'再選左方一張牌，可選已用牌。':'再選左方一張未使用的牌。')
     if(pair.length===2){
       const before=beforeRescue()
       hint=pair.map(i=>tr('第 {0} 格',i+1)+' '+tr(ruleset.cards[before.board[i]].name)).join(' ↔ ')+tr('，上方為換位預覽。')
@@ -1287,7 +1300,7 @@ function select(i){
   }else if(mode==='swap'||mode==='scout'||mode==='rescue'){
     if(!canPick(i)){
       if(s.board[i]===8)toast(tr('地點卡固定，不能交換'))
-      else toast(mode==='rescue'?tr('請選喪屍左方一張未用牌和右方任一張牌，地點卡除外'):tr('只能交換喪屍右方的牌'))
+      else toast(tr(mode==='rescue'?ruleset.rescuePrompt:'只能交換喪屍右方的牌'))
       return
     }
     if(pair.includes(i))pair=pair.filter(x=>x!==i)
@@ -1460,7 +1473,7 @@ function logs(record=null){
 const pct=(wins,n)=>n?(wins/n*100).toFixed(1)+'%':'—'
 function records(){
   const stats=Object.keys(Deck.sites).map(site=>'<h3>'+siteName({site})+'</h3>'+levels.map(h=>{
-    const group=historyList.filter(r=>r.version===version&&r.directionalRam===true&&r.cap===h&&r.survivor&&(r.site??'bank')===site)
+    const group=historyList.filter(r=>r.version===version&&r.survivorAnyLeft===true&&r.cap===h&&(r.site??'bank')===site)
     const wins=group.filter(r=>r.result==='win').length
     return '<div class="entry"><strong class="grow">'+level(h)+' · '+h+' HP</strong><span>'+tr('{0} 勝 / {1} 局',wins,group.length)+'</span><span class="id">'+pct(wins,group.length)+'</span></div>'
   }).join('')).join('')
@@ -1570,7 +1583,7 @@ try{
 }catch{init(Deck.shuffle())}
 if(game.version!==version)toast(tr('繼續 v{0} 牌局。按「新遊戲」可玩 v{1}。',game.version,version))
 
-else if(ruleset!==Deck)toast(tr('繼續原本的 v1.9 牌局。新遊戲會套用衝撞方向規則。'))
+else if(ruleset!==Deck)toast(tr('繼續原本的 v1.9 牌局。新遊戲會套用新版換位規則。'))
 
 </script>
 </body>
