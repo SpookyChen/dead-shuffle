@@ -15,7 +15,7 @@ Before your first action, the zombie enters space 1 and immediately resolves its
 ## First Time Playing
 
 1. Open [Dead Shuffle](https://spookychen.github.io/dead-shuffle/) on mobile or desktop and tap any card to start. Tap **New game** in the top-right corner to deal a fresh row.
-2. The default difficulty is **Easy (8 HP)**. Four difficulties are available: Beginner (7 HP), Easy (8 HP), Standard (9 HP), and Hard (10 HP). Leave the deal code blank for a random shuffle, then tap **Start game**.
+2. The default difficulty is **Easy (8 HP)**. Five difficulties are available: Beginner (7 HP), Easy (8 HP), Standard (9 HP), Hard (10 HP), and Nightmare (12 HP). Nightmare always includes Shotgun, Grenade, Sniper Rifle, Ram Truck, Thorn Wall, and Technician, draws 5 of the other 6 regular cards, and never places the Technician on space 1. Leave the deal code blank for a random shuffle, then tap **Start game**.
 3. If the Shotgun is in the row, tap it to inspect its damage: 3 on the same space, 2 on an adjacent space, 1 two spaces away, and unusable beyond range 2. You can tap **Cancel** and wait for the zombie to get closer.
 
 First launch defaults to Traditional Chinese. Tap the globe icon at the top of the board to switch languages without losing your current game.

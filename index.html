@@ -58,6 +58,7 @@ main{padding-top:clamp(16px,2.6vh,28px);padding-bottom:15px}
 .status{right:18px;align-items:center;padding:11px 15px;gap:15px}
 #difficulty{display:flex;align-items:center;gap:8px;color:var(--lime);border-right:1px solid #ffffff3b;padding-right:15px}
 #difficulty.hard{color:#ff9678}
+#difficulty.nightmare{color:#ff6b8b}
 #difficulty:before{content:'';display:block;height:8px;width:8px;background:currentColor;box-shadow:0 0 9px currentColor}
 .round{display:flex;align-items:center;gap:10px}
 .round b{font:900 22px var(--mono);color:#fff}
@@ -171,7 +172,11 @@ input,textarea{width:100%;background:#11121a;border:1px solid #454653;border-rad
 input[type=text]{font:17px var(--mono);letter-spacing:.08em;text-transform:uppercase}
 #content label{cursor:pointer;display:block;margin:12px 0 5px}
 .choose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(max-width:520px){.choose{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.choose.levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.choose.levels label{padding:10px 4px;font-size:14px}
+.choose.levels input[type=radio]{margin-right:3px}
+html:lang(en) .choose.levels label{font-size:12px}
+@media(max-width:520px){.choose{grid-template-columns:repeat(2,minmax(0,1fr))}.choose.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.choose.levels label:last-child{grid-column:1/-1}html:lang(en) .choose.levels label{font-size:13px}}
 .choose label{padding:10px 6px;text-align:center;border:1px solid #565660;border-radius:6px}
 .choose label span{display:block;font:700 16px var(--mono);margin:4px 0 1px}
 .choose label:has(input:checked){border-color:var(--lime);background:#bfef5f0c;color:var(--lime)}
@@ -411,7 +416,7 @@ html:lang(en) .card:has(.mutation) .name{white-space:normal;line-height:1.04;fon
 function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limitedRange=false,technician=false,expireTechnician=true,directionalRam=false,survivorAnyLeft=false,openingEntry=false,civilianOnEntry=false}={}) {
   const version=!v15?'1.4':technician?'1.9':limitedRange?'1.8':expirePeople?'1.6':'1.5'
   const expires=v15&&(expirePeople||limitedRange)
-  const levels=technician&&directionalRam?[7,8,9,10]:v15?[7,8,9]:[7,8]
+  const levels=technician&&directionalRam?(civilianOnEntry?[7,8,9,10,12]:[7,8,9,10]):v15?[7,8,9]:[7,8]
   const cards = [
     ['獵槍','攻擊','造成 1 點傷害，與喪屍同格時改為 2 點。'],
     ['手榴彈','攻擊','同格造成 2 點傷害，相鄰造成 1 點。距離 2 格以上無法使用。'],
@@ -484,16 +489,21 @@ function createDeck(v15=true,{experimentalSites=false,expirePeople=false,limited
     if(!valid(b)) throw Error(technician?'請輸入 12 個不重複的牌序碼（0～9、A～C），必須包含地點碼 8。':'請輸入完整的 12 碼牌序，0～9、A、B 各出現一次。')
     return b
   }
-  function shuffle() {
+  const nightmareCore=[0,1,2,4,5,12]
+  function shuffle(cap=v15?8:7) {
     const b=order.slice()
     if(technician){
-      const pool=b.filter(id=>id!==8)
+      const pool=b.filter(id=>id!==8&&(cap!==12||!nightmareCore.includes(id)))
       const omitted=pool[Math.floor(Math.random()*pool.length)]
       b.splice(b.indexOf(omitted),1)
     }
     for(let i=b.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1))
       ;[b[i],b[j]]=[b[j],b[i]]
+    }
+    if(technician&&cap===12&&b[0]===12){
+      const j=1+Math.floor(Math.random()*11)
+      ;[b[0],b[j]]=[b[j],b[0]]
     }
     return b
   }
@@ -781,6 +791,9 @@ const GameText = (() => {
     ["入門","Beginner","入門"],
     ["標準","Standard","標準"],
     ["簡單","Easy","かんたん"],
+    ["夢魘","Nightmare","悪夢"],
+    ["夢魘（12 HP）","Nightmare (12 HP)","悪夢（12 HP）"],
+    ["夢魘模式固定納入獵槍、手榴彈、狙擊步槍、衝撞車、荊棘牆與技師，其餘 6 張抽 5 張洗牌，且技師不會出現在第 1 格。","Nightmare always includes Shotgun, Grenade, Sniper Rifle, Ram Truck, Thorn Wall and Technician, draws 5 of the other 6 regular cards, and never places the Technician on space 1.","悪夢では散弾銃・手榴弾・狙撃銃・突撃車・いばらの壁・整備士の6枚を固定し、残り6枚から5枚を引いてシャッフルします。整備士はマス1に配置されません。"],
     ["陡坡","Steep Slope","急な坂道"],
     ["地下道","Tunnel","地下道"],
     ["同格造成 3 點傷害，相鄰 2 點，相距 2 格時 1 點。最遠射程 2 格。","Deal 3 damage on the same space, 2 on an adjacent space, or 1 two spaces away. Maximum range 2.","同じマスなら3、隣なら2、2マス離れていれば1ダメージ。射程は最大2マス。"],
@@ -1171,7 +1184,7 @@ function canPick(i){
   if(!ruleset.rescueLeft(before,i)&&!movable(before,i))return false
   return pair.length!==1||pair[0]===i||(pair[0]<s.z)!==(i<s.z)
 }
-const difficultyLabels={7:'入門',8:'簡單',9:'標準',10:'困難'}
+const difficultyLabels={7:'入門',8:'簡單',9:'標準',10:'困難',12:'夢魘'}
 function level(hp,v=version){
   if(v===version)return tr(difficultyLabels[hp])
   if(['1.5','1.6','1.7','1.8'].includes(v))return tr(hp===7?'簡單':hp===8?'普通':'困難')
@@ -1246,7 +1259,7 @@ function render(){
   $('turn').textContent=pad(s.turn)
   document.querySelector('.ver').textContent='v'+version
   $('difficulty').textContent=level(s.cap,game.version)
-  $('difficulty').className=s.cap===ruleset.levels.at(-1)?'hard':''
+  $('difficulty').className=s.cap>=12?'nightmare':s.cap>=10||s.cap===ruleset.levels.at(-1)?'hard':''
   $('pause').hidden=!s.skip||s.fast||s.result
   $('speed').hidden=!s.fast||s.result
   $('speed').textContent=s.skip?tr('加速中 · 暫停一步'):tr('加速中 · 每回合 2 步')
@@ -1442,24 +1455,31 @@ function newDialog(restart=false,record=null){
   const choices=Object.entries(Deck.sites).map(([value,c])=>
     '<label><input type="radio" name="site" value="'+value+'" '+(site===value?'checked':'')+'>'+
     art(8,value)+'<strong>'+tr(c.name)+'</strong></label>').join('')
+  const setupText=h=>h===12
+    ?tr('夢魘模式固定納入獵槍、手榴彈、狙擊步槍、衝撞車、荊棘牆與技師，其餘 6 張抽 5 張洗牌，且技師不會出現在第 1 格。')
+    :tr('從含技師的 12 張一般牌隨機抽 11 張，加入所選地點後洗牌。')
   dialog((restart?tr('重玩相同牌序'):tr('新遊戲'))+' · v'+version,
-    '<form id="newForm"><strong>'+tr('選擇難度')+'</strong><div class="choose">'+levels.map(h=>'<label><input type="radio" value="'+h+'" name="level" '+(h===cap?'checked':'')+'>'+level(h)+'<span>'+h+' HP</span></label>').join('')+'</div>'+
+    '<form id="newForm"><strong>'+tr('選擇難度')+'</strong><div class="choose levels">'+levels.map(h=>'<label><input type="radio" value="'+h+'" name="level" '+(h===cap?'checked':'')+'>'+level(h)+'<span>'+h+' HP</span></label>').join('')+'</div>'+
     '<fieldset class="sites"><legend>'+tr('選擇地點')+'</legend><div class="choose">'+choices+'</div>'+
     '<p id="siteHint" aria-live="polite">'+tr(Deck.sites[site].rule)+'</p></fieldset>'+
-    '<p>'+tr('從含技師的 12 張一般牌隨機抽 11 張，加入所選地點後洗牌。')+'</p>'+
+    '<p id="setupHint" aria-live="polite">'+setupText(cap)+'</p>'+
     '<label for="deckInput">'+tr('初始牌序碼（留白隨機洗牌）')+'</label><input id="deckInput" type="text" placeholder="'+tr('隨機牌序')+'" autocomplete="off" maxlength="12" value="'+esc(record?.code??(restart?game.code:''))+'">'+
     '<div id="err" role="alert"></div>'+(turns.length&&!s.result?'<p>'+tr('開始新局會結束目前的試玩，未完成的牌局不列入勝率。')+'</p>':'')+
     '<div class="row"><button class="lime" type="submit">'+icon('shuffle')+tr('開始遊戲')+'</button><button type="button" data-do="close">'+tr('取消')+'</button></div></form>')
   $('newForm').elements.site.forEach(input=>input.onchange=()=>{
     $('siteHint').textContent=tr(Deck.sites[input.value].rule)
   })
+  $('newForm').elements.level.forEach(input=>input.onchange=()=>{
+    $('setupHint').textContent=setupText(Number(input.value))
+  })
   $('newForm').onsubmit=e=>{
     e.preventDefault()
     try {
-      const code=$('deckInput').value.trim()
-      const b=code?decode(code):Deck.shuffle()
       const form=new FormData(e.target)
-      init(b,Number(form.get('level')),null,form.get('site'))
+      const nextCap=Number(form.get('level'))
+      const code=$('deckInput').value.trim()
+      const b=code?decode(code):Deck.shuffle(nextCap)
+      init(b,nextCap,null,form.get('site'))
       modal.close();tone(630)
     }catch(err){$('err').textContent=tr(err.message)}
   }
@@ -1475,6 +1495,7 @@ function rules(){
   dialog(tr('遊戲規則'),[
     mutation?para('喪屍離開牌列前將 HP 降到 0。第一步踏入第 12 格時，第二步就能突破防線。'):para('在喪屍離開第 12 格前，將牠的 HP 降到 0。喪屍站在第 12 格時，你還有一次行動機會。'),
     ruleset.version===version?para('從含技師的 12 張一般牌隨機抽 11 張，加入所選地點後洗牌。','開局設置'):'',
+    ruleset.levels.includes(12)?para('夢魘模式固定納入獵槍、手榴彈、狙擊步槍、衝撞車、荊棘牆與技師，其餘 6 張抽 5 張洗牌，且技師不會出現在第 1 格。','夢魘（12 HP）'):'',
     ruleset.openingEntry?para(ruleset.civilianOnEntry?'喪屍在玩家首次行動前移入第 1 格，立即結算移入效果。':
       '喪屍在玩家首次行動前移入第 1 格，立即結算移入效果。平民在一步結束時才判定。'):'',
     heading('每回合選一個行動'),
