@@ -2,7 +2,9 @@
 
 **[▶ 開始遊戲](https://spookychen.github.io/dead-shuffle/)**　·　單人策略卡牌遊戲　·　繁體中文 / English / 日本語　·　v1.9
 
-[完整 v1.9 規則書](./規則書_v1.9.md)
+[完整 v1.9 規則書](./規則書_v1.9.md) · [下載雙面列印 PDF](https://spookychen.github.io/dead-shuffle/downloads/Dead-Shuffle-v1.9-Print-and-Play-A4.pdf)
+
+雙面列印請選 A4 直式、100% 原尺寸、長邊翻頁。PDF 內含 15 張牌、共用牌背與 1 張血量表。卡牌插圖由生成式 AI 製作。
 
 一隻喪屍、12 張明牌。你能趁牠走出防線前，安排好最後一擊嗎？
 
