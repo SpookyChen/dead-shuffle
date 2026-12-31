@@ -1,5 +1,7 @@
 # Dead Shuffle
 
+**繁體中文** · [English](./README.en.md) · [日本語](./README.ja.md)
+
 **[▶ 開始遊戲](https://spookychen.github.io/dead-shuffle/)**　·　單人策略卡牌遊戲　·　繁體中文 / English / 日本語　·　v1.9
 
 [屍控 v1.9 實體規則書 PDF](https://spookychen.github.io/dead-shuffle/downloads/%E5%B1%8D%E6%8E%A7-v1.9-%E5%AF%A6%E9%AB%94%E7%89%88%E8%A6%8F%E5%89%87%E6%9B%B8.pdf) · [下載雙面列印 PDF](https://spookychen.github.io/dead-shuffle/downloads/Dead-Shuffle-v1.9-Print-and-Play-A4.pdf)
